@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 
 import {
   LETTER_CENTERS,
+  LETTER_COUNT,
   LETTER_HEIGHT,
   WORD_WIDTH,
   drawWord,
@@ -77,8 +78,8 @@ uniform vec3 background;
 
 // Цвета букв и их середины
 
-uniform vec3 inks[7];
-uniform float centers[7];
+uniform vec3 inks[${LETTER_COUNT}];
+uniform float centers[${LETTER_COUNT}];
 uniform float flow;
 uniform float bleed;
 uniform float lift;
@@ -93,7 +94,7 @@ vec3 inkAt(float x) {
   vec3 color = vec3(0.0);
   float total = 0.0;
 
-  for (int i = 0; i < 7; i++) {
+  for (int i = 0; i < ${LETTER_COUNT}; i++) {
     float d = (x - centers[i]) / bleed;
     float weight = exp(-0.5 * d * d) + 0.000001;
 
@@ -449,7 +450,7 @@ export default function SpectreWave({
   }
 
   return (
-    <section className="display" role="img" aria-label="SPECTRE">
+    <section className="display" role="img" aria-label="FLOWWW">
       <canvas
         ref={canvasRef}
         onPointerDown={handlePointerDown}
