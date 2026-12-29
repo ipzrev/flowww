@@ -80,7 +80,6 @@ const SPECTRUM = [
   return {
     ...item,
     frequency,
-    soundWavelength: 343 / frequency,
   };
 });
 
@@ -405,46 +404,21 @@ function AutomationPanel({ values, onToggle, onChange }) {
 // ЦВЕТОВОЙ СЕКВЕНСОР
 // ==============================
 
-function Spectrum({ selected, onSelect }) {
+// Играют на буквах SPECTRE, а этот список нужен программам чтения с экрана
+
+function SpectrumKeys({ selected, onSelect }) {
   return (
-    <section className="spectrum">
-      <div
-        className="spectrum-colors"
-        style={{
-          gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
-        }}
-      >
-        {SPECTRUM.map((item, index) => (
-          <button
-            key={item.name}
-            className={`color-button ${
-              selected.includes(index) ? "active-color" : ""
-            }`}
-            style={{ "--spectrum-color": item.color }}
-            aria-pressed={selected.includes(index)}
-            aria-label={`${item.name}, ${item.note}`}
-            title={
-              `${item.name} / ${item.note}\n` +
-              `Light: ${item.wavelength} nm\n` +
-              `Sound: ${item.frequency.toFixed(1)} Hz\n` +
-              `Sound wavelength: ${(item.soundWavelength * 100).toFixed(1)} cm`
-            }
-            onClick={() => onSelect(index)}
-          />
-        ))}
-      </div>
-
-      <div className="spectrum-bracket" />
-
-      <div
-        className="spectrum-title"
-        style={{
-          color: "#ffffff",
-        }}
-      >
-        SPECTRE
-      </div>
-    </section>
+    <div className="visually-hidden" role="group" aria-label="spectre">
+      {SPECTRUM.map((item, index) => (
+        <button
+          key={item.name}
+          aria-pressed={selected.includes(index)}
+          onClick={() => onSelect(index)}
+        >
+          {`${item.name}, ${item.note}, ${item.wavelength} nm`}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -977,6 +951,8 @@ export default function App() {
           distortion={distortion}
         />
 
+        <SpectrumKeys selected={selected} onSelect={toggleColor} />
+
         {/* Автоматизация и рандом */}
 
         <AutomationPanel
@@ -986,21 +962,17 @@ export default function App() {
         />
       </div>
 
-      {/* Спектр и питание */}
+      {/* Питание */}
 
-      <div className="lower-panel">
-        <Spectrum selected={selected} onSelect={toggleColor} />
-
-        <div className="power-panel">
-          <button
-            className={`power-button ${power ? "powered" : ""}`}
-            aria-pressed={power}
-            disabled={busy}
-            onClick={togglePower}
-          >
-            {busy ? "loading" : power ? "turn off" : "turn on"}
-          </button>
-        </div>
+      <div className="power-panel">
+        <button
+          className={`power-button ${power ? "powered" : ""}`}
+          aria-pressed={power}
+          disabled={busy}
+          onClick={togglePower}
+        >
+          {busy ? "loading" : power ? "turn off" : "turn on"}
+        </button>
       </div>
 
       {error && (

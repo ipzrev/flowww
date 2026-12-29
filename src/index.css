@@ -281,66 +281,14 @@ button:disabled {
 }
 
 /* ==============================
-   НИЖНЯЯ ПАНЕЛЬ
-   ============================== */
-
-.lower-panel {
-  display: grid;
-
-  grid-template-columns:
-    minmax(0, 73.4fr)
-    minmax(0, 26.6fr);
-
-  margin-top: 23px;
-}
-
-/* ==============================
-   ЦВЕТОВОЙ СПЕКТР
-   ============================== */
-
-.spectrum {
-  width: 100%;
-  min-width: 0;
-}
-
-.spectrum-colors {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 8px;
-}
-
-.spectrum-bracket {
-  height: 40px;
-  margin-top: 23px;
-
-  border-left: 3px solid white;
-  border-right: 3px solid white;
-  border-bottom: 3px solid white;
-}
-
-.spectrum-title {
-  margin-top: 24px;
-
-  text-align: center;
-  font-size: 16px;
-
-  color: #777777;
-}
-
-/* ==============================
    КНОПКА ПИТАНИЯ
    ============================== */
 
 .power-panel {
   display: flex;
-
-  align-items: flex-start;
   justify-content: flex-end;
 
-  /* Низ кнопки совпадает с низом скобки спектра */
-
-  padding-top: 59px;
-  padding-left: 20px;
+  margin-top: 16px;
 }
 
 .power-button {
@@ -408,15 +356,6 @@ button:disabled {
     min-height: 260px;
   }
 
-  .lower-panel {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-
-  .power-panel {
-    padding: 0;
-  }
-
   .power-button {
     width: 100%;
   }
@@ -427,98 +366,15 @@ button:disabled {
     grid-template-columns: 1fr;
     gap: 24px;
   }
-
-  .spectrum-colors {
-    gap: 4px;
-  }
 }
 
-/* Семь цветовых клавиш */
-
-.spectrum-colors {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-}
-
-/* Выбранная нота */
-
-/* Возврат к арпеджио */
-
-.spectrum-mode {
-  display: block;
-  width: 100%;
-  padding: 0;
-
-  border: none;
-  background: transparent;
-
-  color: #777777;
-  text-align: center;
-
-  font-size: 16px;
-  font-weight: 500;
-}
-
-.spectrum-mode:hover {
-  color: #ffffff;
-}
-
-.spectrum-mode[aria-pressed="true"] {
-  color: #ffffff;
-}
-
-/* ==============================
-   ЦВЕТОВОЙ СЕКВЕНСОР
-   ============================== */
-
-.spectrum-colors {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 8px;
-}
-
-/* Не выбрана — белая 10%, выбрана — свой цвет */
-
-.color-button {
-  width: 100%;
-  height: 42px;
-
-  border: none;
-
-  background: rgb(255 255 255 / 10%);
-
-  transition: background-color 200ms ease-in-out;
-}
-
-.color-button:hover {
-  background: rgb(255 255 255 / 20%);
-}
-
-.color-button.active-color {
-  background: var(--spectrum-color);
-}
-
-.color-button:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px #ffffff;
-}
-
-/* Обычная текстовая подпись */
-
-.spectrum-title {
-  margin-top: 24px;
-
-  font-family: "Inter", sans-serif;
-  font-weight: 500;
-  font-size: 16px;
-
-  text-align: center;
-  color: #777777;
-
-  border: none;
-  background: transparent;
-
-  cursor: default;
-  user-select: none;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ==============================

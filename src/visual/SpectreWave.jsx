@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 
 import {
+  LETTER_CENTERS,
   LETTER_HEIGHT,
   WORD_WIDTH,
   drawWord,
@@ -32,6 +33,19 @@ const SPEED = 0.95;
 
 const BACKGROUND = "#121212";
 
+// Насколько далеко цвет затекает в соседние буквы: в тишине и на громком звуке
+
+const BLEED_QUIET = 0.04;
+const BLEED_LOUD = 0.085;
+
+// Насколько цветные буквы сильнее белых, чтобы цвет не бледнел
+
+const COLOR_LIFT = 7;
+
+// Размах движения цвета, доля ширины слова
+
+const FLOW = 0.15;
+
 // ==============================
 // ШЕЙДЕР
 // ==============================
@@ -57,14 +71,45 @@ uniform sampler2D word;
 uniform float phase;
 uniform float waves;
 uniform float pixel;
-uniform vec4 background;
+uniform vec3 background;
+
+// Цвета букв и их середины
+
+uniform vec3 inks[7];
+uniform float centers[7];
+uniform float flow;
+uniform float bleed;
+uniform float lift;
 
 // Сила волны: слева от wave-1, справа от wave-2
 
 uniform vec2 power;
 
+// Цвет в точке слова: плавная смесь ближайших букв
+
+vec3 inkAt(float x) {
+  vec3 color = vec3(0.0);
+  float total = 0.0;
+
+  for (int i = 0; i < 7; i++) {
+    float d = (x - centers[i]) / bleed;
+    float weight = exp(-0.5 * d * d) + 0.000001;
+
+    float high = max(inks[i].r, max(inks[i].g, inks[i].b));
+    float low = min(inks[i].r, min(inks[i].g, inks[i].b));
+
+    weight *= 1.0 + (high - low) * lift;
+
+    color += inks[i] * weight;
+    total += weight;
+  }
+
+  return color / total;
+}
+
 void main() {
-  vec4 sum = vec4(0.0);
+  float mask = 0.0;
+  float place = 0.0;
 
   for (int i = 0; i < 8; i++) {
     float t = uv.x + (float(i) - 3.5) / 8.0 * pixel;
@@ -79,15 +124,33 @@ void main() {
 
     // За краями слова только фон
 
-    vec4 color = texture2D(word, vec2(x, uv.y));
-    float inside = step(0.0, x) * step(x, 1.0);
-
-    sum += mix(background, color, inside);
+    mask += texture2D(word, vec2(x, uv.y)).r * step(0.0, x) * step(x, 1.0);
+    place += x;
   }
 
-  gl_FragColor = sum / 8.0;
+  mask /= 8.0;
+  place /= 8.0;
+
+  // Цвет едет вместе с буквой, а волна гонит его дальше
+
+  float stream = sin(6.2831853 * uv.x - phase)
+    + 0.35 * sin(3.0 * uv.y + 12.566371 * uv.x + phase);
+
+  // Смешение в линейном свете, чтобы переходы не темнели
+
+  vec3 ink = pow(inkAt(place + flow * stream), vec3(1.0 / 2.2));
+
+  gl_FragColor = vec4(mix(background, ink, mask), 1.0);
 }
 `;
+
+// #rrggbb → линейный свет
+
+function hexToLinear(hex) {
+  return [1, 3, 5].map((i) =>
+    Math.pow(parseInt(hex.slice(i, i + 2), 16) / 255, 2.2),
+  );
+}
 
 function createProgram(gl) {
   const program = gl.createProgram();
@@ -220,21 +283,28 @@ export default function SpectreWave({
     );
 
     const uniform = Object.fromEntries(
-      ["phase", "waves", "pixel", "power", "background"].map((name) => [
-        name,
-        gl.getUniformLocation(program, name),
-      ]),
+      [
+        "phase",
+        "waves",
+        "pixel",
+        "power",
+        "background",
+        "inks",
+        "centers",
+        "flow",
+        "bleed",
+        "lift",
+      ].map((name) => [name, gl.getUniformLocation(program, name)]),
     );
 
     const shade = parseInt(BACKGROUND.slice(1, 3), 16) / 255;
 
-    gl.uniform4f(uniform.background, shade, shade, shade, 1);
+    gl.uniform3f(uniform.background, shade, shade, shade);
+    gl.uniform1fv(uniform.centers, LETTER_CENTERS);
 
-    // Слово рисуется заново только при смене размера или цветов
+    // Слово рисуется заново только при смене размера
 
-    let painted = "";
-
-    function paint(width, height, letters) {
+    function paint(width, height) {
       canvas.width = width;
       canvas.height = height;
 
@@ -244,13 +314,12 @@ export default function SpectreWave({
       source.width = width * 2;
       source.height = height;
 
-      context.fillStyle = BACKGROUND;
-      context.fillRect(0, 0, source.width, height);
+      context.fillStyle = "#ffffff";
 
       // Слово занимает экран от края до края
 
       context.scale(source.width / WORD_WIDTH, height / LETTER_HEIGHT);
-      drawWord(context, letters);
+      drawWord(context);
 
       gl.texImage2D(
         gl.TEXTURE_2D,
@@ -268,6 +337,11 @@ export default function SpectreWave({
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const levels = [0, 0];
 
+    // Цвета букв, проявляются и гаснут постепенно
+
+    const inks = live.current.colors.flatMap(hexToLinear);
+
+    let stream = 0;
     let pitch = 0;
     let drive = 1;
     let phase = 0;
@@ -288,11 +362,8 @@ export default function SpectreWave({
 
       if (!width || !height) return;
 
-      const version = [width, height, ...state.colors].join();
-
-      if (painted !== version) {
-        paint(width, height, state.colors);
-        painted = version;
+      if (canvas.width !== width || canvas.height !== height) {
+        paint(width, height);
       }
 
       channels.forEach((channel, i) => {
@@ -316,6 +387,14 @@ export default function SpectreWave({
         pitch = approach(pitch, target, 0.35, delta);
       }
 
+      state.colors.flatMap(hexToLinear).forEach((target, i) => {
+        inks[i] = approach(inks[i], target, 0.28, delta);
+      });
+
+      // Течение цвета спокойнее, чем пульс отдельных нот
+
+      stream = approach(stream, loudness, 0.6, delta);
+
       drive = approach(drive, state.distortion ? 1.5 : 1, 0.3, delta);
 
       phase += delta * Math.PI * 2 * SPEED * loudness;
@@ -330,6 +409,15 @@ export default function SpectreWave({
       wave.current = { phase, waves: 1 / length, power };
 
       gl.uniform1f(uniform.phase, phase);
+      gl.uniform3fv(uniform.inks, inks);
+      const spill = Math.min(1, stream * 1.6);
+
+      gl.uniform1f(uniform.flow, FLOW * stream);
+      gl.uniform1f(uniform.lift, COLOR_LIFT * spill);
+      gl.uniform1f(
+        uniform.bleed,
+        BLEED_QUIET + (BLEED_LOUD - BLEED_QUIET) * spill,
+      );
       gl.uniform1f(uniform.waves, 1 / length);
       gl.uniform2f(uniform.power, power[0], power[1]);
 

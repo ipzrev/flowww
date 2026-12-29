@@ -59,15 +59,23 @@ export const WORD_WIDTH =
   WORD.reduce((sum, letter) => sum + letter.width, 0) +
   LETTER_GAP * (WORD.length - 1);
 
-// Каждая буква рисуется своим цветом
+// Середины букв, доля ширины слова
 
-export function drawWord(context, colors) {
+export const LETTER_CENTERS = WORD.map(({ width }, index) => {
+  const start = WORD.slice(0, index).reduce(
+    (sum, letter) => sum + letter.width + LETTER_GAP,
+    0,
+  );
+
+  return (start + width / 2) / WORD_WIDTH;
+});
+
+export function drawWord(context) {
   let x = 0;
 
-  WORD.forEach(({ left, top, width, path }, index) => {
+  WORD.forEach(({ left, top, width, path }) => {
     context.save();
     context.translate(x - left, -top);
-    context.fillStyle = colors[index];
     context.fill(new Path2D(path));
     context.restore();
 
