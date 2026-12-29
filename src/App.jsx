@@ -10,6 +10,7 @@ import {
   sweepFrequency,
   sweepPosition,
 } from "./audio/automation.js";
+import Display from "./visual/Display.jsx";
 
 // ==============================
 // ОСНОВНЫЕ НАСТРОЙКИ
@@ -102,6 +103,8 @@ const INITIAL_SETTINGS = {
 };
 
 const CHANNELS = [wave1, wave2];
+
+const COLORS = SPECTRUM.map((item) => item.color);
 
 const SILENT_VIEW = { playing: [null, null], sweep: [1, 1] };
 
@@ -338,77 +341,6 @@ function ToggleButton({ name, hotkey, active, onClick, title }) {
 }
 
 // ==============================
-// ОСЦИЛЛОГРАФ ГОЛОСА
-// ==============================
-
-function Scope({ channel, colorIndex, volume, sweep }) {
-  const canvasRef = useRef(null);
-  const look = useRef({ color: "#404040", volume: 0 });
-
-  useEffect(() => {
-    // Во время паузы остаётся последний цвет
-
-    if (colorIndex !== null) look.current.color = SPECTRUM[colorIndex].color;
-
-    look.current.volume = volume;
-  }, [colorIndex, volume]);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const context = canvas.getContext("2d");
-
-    let frame;
-
-    function draw() {
-      frame = requestAnimationFrame(draw);
-
-      const ratio = window.devicePixelRatio || 1;
-      const width = Math.round(canvas.clientWidth * ratio);
-      const height = Math.round(canvas.clientHeight * ratio);
-
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-      }
-
-      const values = channel.waveform.getValue();
-      const scale = height * Math.sqrt(look.current.volume);
-
-      context.clearRect(0, 0, width, height);
-      context.beginPath();
-
-      values.forEach((value, i) => {
-        const x = (i / (values.length - 1)) * width;
-        const y = height / 2 - value * scale;
-
-        if (i === 0) context.moveTo(x, y);
-        else context.lineTo(x, y);
-      });
-
-      context.lineWidth = 3 * ratio;
-      context.strokeStyle = look.current.color;
-      context.stroke();
-    }
-
-    draw();
-
-    return () => cancelAnimationFrame(frame);
-  }, [channel]);
-
-  return (
-    <div className="scope" aria-hidden="true">
-      <canvas ref={canvasRef} className="scope-canvas" />
-
-      {/* Насколько открыт фильтр sweep */}
-
-      <div className="scope-sweep">
-        <div style={{ transform: `scaleX(${sweep})` }} />
-      </div>
-    </div>
-  );
-}
-
-// ==============================
 // ПАНЕЛЬ АВТОМАТИЗАЦИИ
 // ==============================
 
@@ -493,7 +425,7 @@ function Spectrum({ selected, playing, onSelect }) {
             key={item.name}
             className={`color-button ${
               selected.includes(index) ? "active-color" : ""
-            }`}
+            } ${playing.includes(index) ? "playing" : ""}`}
             style={{
               "--spectrum-color": item.color,
 
@@ -502,8 +434,6 @@ function Spectrum({ selected, playing, onSelect }) {
               border: "none",
 
               opacity: selected.includes(index) ? 1 : 0.15,
-
-              transition: "opacity 200ms ease-in-out",
             }}
             aria-pressed={selected.includes(index)}
             aria-label={`${item.name}, ${item.note}`}
@@ -517,21 +447,6 @@ function Spectrum({ selected, playing, onSelect }) {
           />
         ))}
       </div>
-
-      {/* Какой цвет сейчас играет каждый голос */}
-
-      {playing.map((current, voice) => (
-        <div key={voice} className="playhead" aria-hidden="true">
-          {SPECTRUM.map((item, index) => (
-            <span
-              key={item.name}
-              style={{
-                backgroundColor: current === index ? item.color : "#262626",
-              }}
-            />
-          ))}
-        </div>
-      ))}
 
       <div className="spectrum-bracket" />
 
@@ -1060,20 +975,6 @@ export default function App() {
             />
           </div>
 
-          {/* Осциллографы */}
-
-          <div className="scopes">
-            {CHANNELS.map((channel, i) => (
-              <Scope
-                key={i}
-                channel={channel}
-                colorIndex={view.playing[i]}
-                volume={settings[i].volume}
-                sweep={view.sweep[i]}
-              />
-            ))}
-          </div>
-
           {/* Эффекты */}
 
           <div className="bottom-controls">
@@ -1092,6 +993,18 @@ export default function App() {
             />
           </div>
         </section>
+
+        {/* Экран */}
+
+        <Display
+          channels={CHANNELS}
+          colors={COLORS}
+          selected={selected}
+          view={view}
+          volumes={settings.map((item) => item.volume)}
+          ease={ease}
+          distortion={distortion}
+        />
 
         {/* Автоматизация и рандом */}
 
