@@ -77,9 +77,9 @@ const INITIAL_SETTINGS = {
 
 const CHANNELS = [wave1, wave2];
 
-// Выключенная буква: белый 10% на подложке #1a1a1a
+// Выключенная буква: белый 10% на подложке #080808
 
-const LETTER_OFF = "#313131";
+const LETTER_OFF = "#212121";
 
 // chance — сила рандома, rate — номер периода в RATES (4 такта)
 
