@@ -50,7 +50,6 @@ const SPECTRUM = [
   { color: BLUE, name: "Голубой", wavelength: 485, note: "C5" },
   { color: BLUE, name: "Голубой", wavelength: 485, note: "D5" },
   { color: BLUE, name: "Голубой", wavelength: 485, note: "F5" },
-  { color: BLUE, name: "Голубой", wavelength: 485, note: "A5" },
 ].map((item) => {
   const frequency = Tone.Frequency(item.note).toFrequency();
 
@@ -531,7 +530,7 @@ export default function App() {
         return;
       }
 
-      const digit = /^(?:Digit|Numpad)([1-7])$/.exec(e.code);
+      const digit = /^(?:Digit|Numpad)([1-6])$/.exec(e.code);
 
       if (!digit) return;
 
