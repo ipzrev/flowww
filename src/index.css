@@ -102,9 +102,7 @@ button:disabled {
   gap: 56px var(--gap);
   padding: var(--pad);
 
-  /* Внешний радиус = радиус кнопок + отступ до них: дуги идут параллельно */
-
-  border-radius: calc(var(--radius) + var(--pad));
+  border-radius: 16px;
 
   /* Подложка чуть светлее фона страницы, без обводки */
 
