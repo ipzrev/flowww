@@ -190,30 +190,13 @@ button:disabled {
   width: 1px;
   height: 100%;
 
-  background: #ffffff;
+  /* Белая половина показывает значение */
+
+  background: linear-gradient(#ffffff 50%, #555555 50%);
 
   transform-origin: center;
 
   pointer-events: none;
-}
-
-/* Стрелка на конце линии показывает значение */
-
-.knob-indicator::before {
-  content: "";
-
-  position: absolute;
-  top: 1.7px;
-  left: -3.5px;
-
-  box-sizing: border-box;
-  width: 8px;
-  height: 8px;
-
-  border-top: 1px solid #ffffff;
-  border-left: 1px solid #ffffff;
-
-  transform: rotate(45deg);
 }
 
 .knob-value {
