@@ -192,9 +192,9 @@ button:disabled {
   position: absolute;
 
   top: 0;
-  left: 50%;
+  left: calc(50% - var(--line) / 2);
 
-  width: 1.5px;
+  width: var(--line);
   height: 50%;
 
   background: white;
