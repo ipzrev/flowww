@@ -71,6 +71,10 @@ const INITIAL_SETTINGS = {
 
 const CHANNELS = [wave1, wave2];
 
+// Выключенная буква: белый 10% на фоне #121212, как у кнопок
+
+const LETTER_OFF = "#2a2a2a";
+
 const INITIAL_AUTOMATION = {
   scatter: false,
   drift: false,
@@ -911,7 +915,7 @@ export default function App() {
         <SpectreWave
           channels={CHANNELS}
           colors={SPECTRUM.map((item, index) =>
-            selected.includes(index) ? item.color : "#ffffff",
+            selected.includes(index) ? item.color : LETTER_OFF,
           )}
           onSelect={toggleColor}
           volumes={settings.map((item) => item.volume)}
