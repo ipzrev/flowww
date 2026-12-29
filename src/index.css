@@ -10,14 +10,14 @@
   font-size: 16px;
 
   color: #ffffff;
-  /* Белый фон в крупную клетку, корпус тёмный */
+  /* Тёмный фон в крупную клетку, корпус белый */
 
-  --grid: #dedede;
+  --grid: #242424;
 
   background:
     linear-gradient(var(--grid) 1px, transparent 1px) 50% 50% / 120px 120px,
     linear-gradient(90deg, var(--grid) 1px, transparent 1px) 50% 50% / 120px 120px,
-    #ffffff;
+    #080808;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -46,8 +46,8 @@ button {
   font: inherit;
   font-size: 14px;
 
-  color: #9a9a9a;
-  background: rgb(255 255 255 / 5%);
+  color: #6b6b6b;
+  background: rgb(0 0 0 / 5%);
 
   border: none;
   border-radius: 0;
@@ -61,13 +61,13 @@ button {
 }
 
 button:hover {
-  color: #ffffff;
-  background: rgb(255 255 255 / 9%);
+  color: #080808;
+  background: rgb(0 0 0 / 9%);
 }
 
 button:focus-visible,
 .knob:focus-visible {
-  outline: 2px solid white;
+  outline: 2px solid #00aaff;
   outline-offset: 4px;
 }
 
@@ -79,7 +79,7 @@ button:disabled {
 .selected,
 .selected:hover {
   color: #ffffff;
-  background: rgb(255 255 255 / 18%);
+  background: #080808;
 }
 
 /* ==============================
@@ -107,9 +107,9 @@ button:disabled {
   gap: 56px var(--gap);
   padding: var(--pad);
 
-  /* Почти чёрный корпус на светлой сетке, углы прямые */
+  /* Белый корпус на тёмной сетке, углы прямые */
 
-  background: #080808;
+  background: #ffffff;
 }
 
 /* ==============================
@@ -123,11 +123,11 @@ button:disabled {
 .panel-title {
   margin-bottom: 14px;
 
-  /* Подписи тихие: белым остаётся только включённое */
+  /* Подписи тихие: чёрным остаётся только включённое */
 
   font-size: 13px;
   line-height: 16px;
-  color: #8a8a8a;
+  color: #6b6b6b;
 }
 
 .wave-buttons {
@@ -171,7 +171,7 @@ button:disabled {
 
   aspect-ratio: 1;
 
-  border: 1px solid white;
+  border: 1px solid #080808;
   border-radius: 50%;
 
   position: relative;
@@ -190,9 +190,9 @@ button:disabled {
   width: 1px;
   height: 100%;
 
-  /* Белая половина показывает значение */
+  /* Чёрная половина показывает значение */
 
-  background: linear-gradient(#ffffff 50%, #555555 50%);
+  background: linear-gradient(#080808 50%, #bdbdbd 50%);
 
   transform-origin: center;
 
@@ -204,7 +204,7 @@ button:disabled {
 
   font-size: 13px;
   line-height: 16px;
-  color: #8a8a8a;
+  color: #6b6b6b;
   font-variant-numeric: tabular-nums;
 
   user-select: none;
@@ -254,25 +254,35 @@ button:disabled {
   gap: 6px;
 }
 
-/* Цвета как у остальных кнопок: выключена — 5%, включена — 18% */
+/* Цвета как у остальных кнопок: выключена — светло-серая, включена — чёрная */
 
 .spectrum-key {
   height: 47px;
 }
 
 .spectrum-key[aria-pressed="true"] {
-  background: rgb(255 255 255 / 18%);
+  background: #080808;
 }
 
 .power-button {
   height: 47px;
 
-  color: #ffffff;
-  background: rgb(255 255 255 / 10%);
+  color: #080808;
+  background: rgb(0 0 0 / 10%);
 }
 
 .power-button:hover {
-  background: rgb(255 255 255 / 14%);
+  background: rgb(0 0 0 / 14%);
+}
+
+.power-button.powered,
+.power-button.powered:hover {
+  color: #ffffff;
+  background: #080808;
+}
+
+.selected .hotkey {
+  color: #9a9a9a;
 }
 
 /* ==============================
@@ -280,7 +290,7 @@ button:disabled {
    ============================== */
 
 .error {
-  color: #c62828;
+  color: #ff6666;
   margin-top: 20px;
 }
 
@@ -389,7 +399,7 @@ button:disabled {
 
   font-size: 11px;
   line-height: 1;
-  color: #8a8a8a;
+  color: #6b6b6b;
 }
 
 /* ==============================
