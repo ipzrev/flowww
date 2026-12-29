@@ -420,9 +420,9 @@ button:disabled {
 .display {
   grid-column: 1 / -1;
 
-  padding: var(--cell-pad);
+  /* Без рамки: вместе с gap даёт те же 13px, что и поля корпуса */
 
-  border: var(--line) solid #404040;
+  padding: 5px 0;
 }
 
 .display canvas {
