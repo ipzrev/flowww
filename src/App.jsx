@@ -31,17 +31,18 @@ const VELOCITIES = [0.85, 0.65, 0.75, 0.55, 0.9, 0.7, 0.6, 0.45];
 // ЦВЕТОВОЙ СПЕКТР — Dm7
 // ==============================
 
-// Отрезок спектра: зелёный → голубой.
-// Чем выше нота, тем короче волна света.
+// Нота C5 (523 Гц), поднятая на 40 октав, попадает в зелёный свет: 521 нм.
+// Это середина палитры. Остальные ноты стоят вокруг неё с шагом 6 нм:
+// чем выше нота, тем короче волна света.
 
 const SPECTRUM = [
-  { color: "#00ff55", name: "Green", wavelength: 515, note: "D4" },
-  { color: "#00ff71", name: "Emerald", wavelength: 511, note: "F4" },
-  { color: "#00ff8e", name: "Jade", wavelength: 507, note: "A4" },
-  { color: "#00ffaa", name: "Mint", wavelength: 503, note: "C5" },
-  { color: "#00ffc6", name: "Turquoise", wavelength: 498, note: "D5" },
-  { color: "#00ffe3", name: "Aqua", wavelength: 494, note: "F5" },
-  { color: "#00ffff", name: "Cyan", wavelength: 490, note: "A5" },
+  { color: "#6aff00", name: "Lime", wavelength: 539, note: "D4" },
+  { color: "#54ff00", name: "Leaf", wavelength: 533, note: "F4" },
+  { color: "#3eff00", name: "Grass", wavelength: 527, note: "A4" },
+  { color: "#28ff00", name: "Green", wavelength: 521, note: "C5" },
+  { color: "#12ff00", name: "Neon", wavelength: 515, note: "D5" },
+  { color: "#00ff0d", name: "Emerald", wavelength: 509, note: "F5" },
+  { color: "#00ff59", name: "Jade", wavelength: 503, note: "A5" },
 ].map((item) => {
   const frequency = Tone.Frequency(item.note).toFrequency();
 
