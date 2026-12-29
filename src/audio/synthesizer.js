@@ -109,12 +109,6 @@ export function createSynthesizer(pan = 0) {
 
   const panner = new Tone.Panner(pan);
 
-  // Анализатор для экрана осциллографа
-
-  const waveform = new Tone.Waveform(512);
-
-  limiter.connect(waveform);
-
   // ==============================
   // ЗВУКОВАЯ ЦЕПОЧКА
   // ==============================
@@ -140,7 +134,6 @@ export function createSynthesizer(pan = 0) {
     highpass,
     lowpass,
     sweep,
-    waveform,
     drive,
     distortion,
     compensation,

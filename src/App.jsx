@@ -10,7 +10,6 @@ import {
   sweepFrequency,
   sweepPosition,
 } from "./audio/automation.js";
-import Display from "./visual/Display.jsx";
 
 // ==============================
 // ОСНОВНЫЕ НАСТРОЙКИ
@@ -103,10 +102,6 @@ const INITIAL_SETTINGS = {
 };
 
 const CHANNELS = [wave1, wave2];
-
-const COLORS = SPECTRUM.map((item) => item.color);
-
-const SILENT_VIEW = { playing: [null, null], sweep: [1, 1] };
 
 const INITIAL_AUTOMATION = {
   scatter: false,
@@ -411,7 +406,7 @@ function AutomationPanel({ values, onToggle, onChange }) {
 // ЦВЕТОВОЙ СЕКВЕНСОР
 // ==============================
 
-function Spectrum({ selected, playing, onSelect }) {
+function Spectrum({ selected, onSelect }) {
   return (
     <section className="spectrum">
       <div
@@ -425,7 +420,7 @@ function Spectrum({ selected, playing, onSelect }) {
             key={item.name}
             className={`color-button ${
               selected.includes(index) ? "active-color" : ""
-            } ${playing.includes(index) ? "playing" : ""}`}
+            }`}
             style={{
               "--spectrum-color": item.color,
 
@@ -484,7 +479,6 @@ export default function App() {
   ]);
 
   const [automation, setAutomation] = useState(INITIAL_AUTOMATION);
-  const [view, setView] = useState(SILENT_VIEW);
 
   const loopRef = useRef(null);
 
@@ -716,9 +710,6 @@ export default function App() {
     loopRef.current = null;
 
     Tone.getTransport().stop();
-    Tone.getDraw().cancel(0);
-
-    setView(SILENT_VIEW);
 
     const stopTime = Math.max(Tone.now(), live.current.lastReleaseTime + 0.001);
 
@@ -805,29 +796,22 @@ export default function App() {
 
           // Sweep: фильтры голосов движутся навстречу
 
-          const sweep = CHANNELS.map((channel, voice) => {
-            if (!auto.sweep) return 1;
+          if (auto.sweep) {
+            CHANNELS.forEach((channel, voice) => {
+              const position = sweepPosition(step, bars, voice);
 
-            const position = sweepPosition(step, bars, voice);
-
-            channel.sweep.frequency.exponentialRampTo(
-              sweepFrequency(position),
-              interval,
-              time,
-            );
-
-            return position;
-          });
+              channel.sweep.frequency.exponentialRampTo(
+                sweepFrequency(position),
+                interval,
+                time,
+              );
+            });
+          }
 
           // Если цвета не выбраны,
           // синтезатор молчит.
 
           if (current.notes.length === 0) {
-            Tone.getDraw().schedule(
-              () => setView({ playing: [null, null], sweep }),
-              time,
-            );
-
             return;
           }
 
@@ -842,14 +826,14 @@ export default function App() {
             ? interval * 0.95
             : Math.min(Tone.Time(NOTE_DURATION).toSeconds(), interval * 0.9);
 
-          const playing = CHANNELS.map(({ synth }, voice) => {
+          CHANNELS.forEach(({ synth }, voice) => {
             // Scatter: свой случайный выбор у каждого голоса
 
             const note = auto.scatter
               ? scatterStep(base, current.selected, auto.chance)
               : { index: base, octave: 1, velocity: 1 };
 
-            if (note === null) return null;
+            if (note === null) return;
 
             const frequency = SPECTRUM[note.index].frequency * note.octave;
             const previous = current.previous[voice];
@@ -880,11 +864,7 @@ export default function App() {
             }
 
             current.previous[voice] = frequency;
-
-            return note.index;
           });
-
-          Tone.getDraw().schedule(() => setView({ playing, sweep }), time);
 
           current.lastTime = time;
           current.lastReleaseTime = time + duration;
@@ -994,18 +974,6 @@ export default function App() {
           </div>
         </section>
 
-        {/* Экран */}
-
-        <Display
-          channels={CHANNELS}
-          colors={COLORS}
-          selected={selected}
-          view={view}
-          volumes={settings.map((item) => item.volume)}
-          ease={ease}
-          distortion={distortion}
-        />
-
         {/* Автоматизация и рандом */}
 
         <AutomationPanel
@@ -1018,11 +986,7 @@ export default function App() {
       {/* Спектр и питание */}
 
       <div className="lower-panel">
-        <Spectrum
-          selected={selected}
-          playing={view.playing}
-          onSelect={toggleColor}
-        />
+        <Spectrum selected={selected} onSelect={toggleColor} />
 
         <div className="power-panel">
           <button
