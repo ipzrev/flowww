@@ -31,7 +31,9 @@ const PITCH_HIGH = 880;
 
 const SPEED = 0.95;
 
-const BACKGROUND = "#121212";
+// Как подложка .synth-frame
+
+const BACKGROUND = "#1a1a1a";
 
 // Насколько далеко цвет затекает в соседние буквы: в тишине и на громком звуке
 

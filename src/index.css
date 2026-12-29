@@ -39,7 +39,7 @@ button {
   color: #ffffff;
   background: transparent;
 
-  border: 1px solid #303030;
+  border: 1px solid #383838;
   border-radius: 0;
 
   cursor: pointer;
@@ -91,9 +91,11 @@ button:disabled {
   grid-template-columns: 22.5fr 22.5fr 54fr;
 
   gap: 8px;
-  padding: 13px;
+  padding: 16px;
 
-  border: 3px solid #ffffff;
+  /* Подложка чуть светлее фона страницы, без обводки */
+
+  background: #1a1a1a;
 }
 
 /* ==============================
@@ -420,9 +422,9 @@ button:disabled {
 .display {
   grid-column: 1 / -1;
 
-  /* Без рамки: вместе с gap даёт те же 13px, что и поля корпуса */
+  /* Без рамки: вместе с gap даёт те же 16px, что и поля подложки */
 
-  padding: 5px 0;
+  padding: 8px 0;
 }
 
 .display canvas {
