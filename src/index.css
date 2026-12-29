@@ -197,6 +197,25 @@ button:disabled {
   pointer-events: none;
 }
 
+/* Стрелка на конце линии показывает значение */
+
+.knob-indicator::before {
+  content: "";
+
+  position: absolute;
+  top: 1.7px;
+  left: -3.5px;
+
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+
+  transform: rotate(45deg);
+}
+
 .knob-value {
   margin-top: 12px;
 
