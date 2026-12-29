@@ -25,11 +25,6 @@ const PITCH_HIGH = 880;
 
 const SPEED = 0.95;
 
-// Слово занимает эту долю экрана
-
-const FILL_WIDTH = 0.86;
-const FILL_HEIGHT = 0.62;
-
 const BACKGROUND = "#121212";
 const COLOR = "#ffffff";
 
@@ -56,10 +51,9 @@ varying vec2 uv;
 
 uniform sampler2D word;
 uniform float phase;
-uniform float left;
-uniform float width;
 uniform float waves;
 uniform float pixel;
+uniform vec4 background;
 
 // Сила волны: слева от wave-1, справа от wave-2
 
@@ -69,8 +63,7 @@ void main() {
   vec4 sum = vec4(0.0);
 
   for (int i = 0; i < 8; i++) {
-    float x = uv.x + (float(i) - 3.5) / 8.0 * pixel;
-    float t = (x - left) / width;
+    float t = uv.x + (float(i) - 3.5) / 8.0 * pixel;
     float k = 6.2831853 * waves;
 
     // К краям волна затихает: первая и последняя буквы держат границы
@@ -78,9 +71,14 @@ void main() {
     float edge = smoothstep(0.0, 0.3, t) * smoothstep(0.0, 0.3, 1.0 - t);
     float strength = mix(power.x, power.y, smoothstep(0.25, 0.75, t));
 
-    float shift = strength / k * edge * sin(k * (t - 0.5) - phase);
+    float x = t - strength / k * edge * sin(k * (t - 0.5) - phase);
 
-    sum += texture2D(word, vec2(x - shift * width, uv.y));
+    // За краями слова только фон
+
+    vec4 color = texture2D(word, vec2(x, uv.y));
+    float inside = step(0.0, x) * step(x, 1.0);
+
+    sum += mix(background, color, inside);
   }
 
   gl_FragColor = sum / 8.0;
@@ -187,25 +185,21 @@ export default function SpectreWave({ channels, volumes, distortion }) {
     );
 
     const uniform = Object.fromEntries(
-      ["phase", "left", "width", "waves", "pixel", "power"].map((name) => [
+      ["phase", "waves", "pixel", "power", "background"].map((name) => [
         name,
         gl.getUniformLocation(program, name),
       ]),
     );
+
+    const shade = parseInt(BACKGROUND.slice(1, 3), 16) / 255;
+
+    gl.uniform4f(uniform.background, shade, shade, shade, 1);
 
     // Слово рисуется заново только при смене размера
 
     function resize(width, height) {
       canvas.width = width;
       canvas.height = height;
-
-      const scale = Math.min(
-        (width * FILL_WIDTH) / WORD_WIDTH,
-        (height * FILL_HEIGHT) / LETTER_HEIGHT,
-      );
-
-      const left = (width - WORD_WIDTH * scale) / 2;
-      const top = (height - LETTER_HEIGHT * scale) / 2;
 
       const source = document.createElement("canvas");
       const context = source.getContext("2d");
@@ -216,7 +210,9 @@ export default function SpectreWave({ channels, volumes, distortion }) {
       context.fillStyle = BACKGROUND;
       context.fillRect(0, 0, source.width, height);
 
-      context.setTransform(scale * 2, 0, 0, scale, left * 2, top);
+      // Слово занимает экран от края до края
+
+      context.scale(source.width / WORD_WIDTH, height / LETTER_HEIGHT);
       context.fillStyle = COLOR;
       drawWord(context);
 
@@ -230,8 +226,6 @@ export default function SpectreWave({ channels, volumes, distortion }) {
       );
 
       gl.viewport(0, 0, width, height);
-      gl.uniform1f(uniform.left, left / width);
-      gl.uniform1f(uniform.width, (WORD_WIDTH * scale) / width);
       gl.uniform1f(uniform.pixel, 1 / width);
     }
 
@@ -308,7 +302,10 @@ export default function SpectreWave({ channels, volumes, distortion }) {
 
   return (
     <section className="display" role="img" aria-label="SPECTRE">
-      <canvas ref={canvasRef} />
+      <canvas
+        ref={canvasRef}
+        style={{ aspectRatio: WORD_WIDTH / LETTER_HEIGHT }}
+      />
     </section>
   );
 }
