@@ -1,0 +1,314 @@
+import { useEffect, useRef } from "react";
+
+import { LETTER_HEIGHT, WORD_WIDTH, drawWord } from "./spectreWord.js";
+
+// ==============================
+// НАСТРОЙКИ ВОЛНЫ
+// ==============================
+
+// Сила волны на полной громкости: больше 1 — появляется зеркало
+
+const POWER = 3.4;
+const MAX_POWER = 2.6;
+
+// Расстояние между волнами, доля ширины слова
+
+const LENGTH_LOW = 0.85;
+const LENGTH_HIGH = 0.5;
+
+// Частоты нот D4 и A5
+
+const PITCH_LOW = 293.7;
+const PITCH_HIGH = 880;
+
+// Скорость волны: в тишине стоит, на громком звуке бежит
+
+const SPEED = 0.95;
+
+// Слово занимает эту долю экрана
+
+const FILL_WIDTH = 0.86;
+const FILL_HEIGHT = 0.62;
+
+const BACKGROUND = "#121212";
+const COLOR = "#ffffff";
+
+// ==============================
+// ШЕЙДЕР
+// ==============================
+
+const VERTEX = `
+attribute vec2 p;
+varying vec2 uv;
+
+void main() {
+  uv = vec2(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5);
+  gl_Position = vec4(p, 0.0, 1.0);
+}
+`;
+
+// Для каждой точки экрана решаем, какую точку слова показать
+
+const FRAGMENT = `
+precision highp float;
+
+varying vec2 uv;
+
+uniform sampler2D word;
+uniform float phase;
+uniform float left;
+uniform float width;
+uniform float waves;
+uniform float pixel;
+
+// Сила волны: слева от wave-1, справа от wave-2
+
+uniform vec2 power;
+
+void main() {
+  vec4 sum = vec4(0.0);
+
+  for (int i = 0; i < 8; i++) {
+    float x = uv.x + (float(i) - 3.5) / 8.0 * pixel;
+    float t = (x - left) / width;
+    float k = 6.2831853 * waves;
+
+    // К краям волна затихает: первая и последняя буквы держат границы
+
+    float edge = smoothstep(0.0, 0.3, t) * smoothstep(0.0, 0.3, 1.0 - t);
+    float strength = mix(power.x, power.y, smoothstep(0.25, 0.75, t));
+
+    float shift = strength / k * edge * sin(k * (t - 0.5) - phase);
+
+    sum += texture2D(word, vec2(x - shift * width, uv.y));
+  }
+
+  gl_FragColor = sum / 8.0;
+}
+`;
+
+function createProgram(gl) {
+  const program = gl.createProgram();
+
+  [
+    [gl.VERTEX_SHADER, VERTEX],
+    [gl.FRAGMENT_SHADER, FRAGMENT],
+  ].forEach(([type, source]) => {
+    const shader = gl.createShader(type);
+
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+  });
+
+  gl.linkProgram(program);
+
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    console.error(gl.getProgramInfoLog(program));
+
+    return null;
+  }
+
+  return program;
+}
+
+// ==============================
+// ЗВУК
+// ==============================
+
+// Плавное приближение, не зависящее от частоты кадров
+
+function approach(from, to, seconds, delta) {
+  return to + (from - to) * Math.exp(-delta / seconds);
+}
+
+// Громкость голоса от 0 до 1, с учётом ручки volume
+
+function readLevel(channel, volume) {
+  const values = channel.waveform.getValue();
+  const sum = values.reduce((total, value) => total + value * value, 0);
+
+  const level = Math.min(1, Math.sqrt(sum / values.length) * 3.5);
+
+  return level * Math.min(1, Math.sqrt(volume) * 1.6);
+}
+
+// Высота ноты от 0 до 1
+
+function readPitch(channel) {
+  const ratio =
+    Math.log(channel.synth.frequency.value / PITCH_LOW) /
+    Math.log(PITCH_HIGH / PITCH_LOW);
+
+  return Math.min(1, Math.max(0, ratio || 0));
+}
+
+// ==============================
+// ЭКРАН SPECTRE
+// ==============================
+
+export default function SpectreWave({ channels, volumes, distortion }) {
+  const canvasRef = useRef(null);
+  const live = useRef({ volumes, distortion });
+
+  useEffect(() => {
+    live.current = { volumes, distortion };
+  }, [volumes, distortion]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const gl = canvas.getContext("webgl", { antialias: false });
+    const program = gl && createProgram(gl);
+
+    if (!program) return;
+
+    gl.useProgram(program);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+      gl.STATIC_DRAW,
+    );
+
+    const position = gl.getAttribLocation(program, "p");
+
+    gl.enableVertexAttribArray(position);
+    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+
+    [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((name) =>
+      gl.texParameteri(gl.TEXTURE_2D, name, gl.CLAMP_TO_EDGE),
+    );
+
+    [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((name) =>
+      gl.texParameteri(gl.TEXTURE_2D, name, gl.LINEAR),
+    );
+
+    const uniform = Object.fromEntries(
+      ["phase", "left", "width", "waves", "pixel", "power"].map((name) => [
+        name,
+        gl.getUniformLocation(program, name),
+      ]),
+    );
+
+    // Слово рисуется заново только при смене размера
+
+    function resize(width, height) {
+      canvas.width = width;
+      canvas.height = height;
+
+      const scale = Math.min(
+        (width * FILL_WIDTH) / WORD_WIDTH,
+        (height * FILL_HEIGHT) / LETTER_HEIGHT,
+      );
+
+      const left = (width - WORD_WIDTH * scale) / 2;
+      const top = (height - LETTER_HEIGHT * scale) / 2;
+
+      const source = document.createElement("canvas");
+      const context = source.getContext("2d");
+
+      source.width = width * 2;
+      source.height = height;
+
+      context.fillStyle = BACKGROUND;
+      context.fillRect(0, 0, source.width, height);
+
+      context.setTransform(scale * 2, 0, 0, scale, left * 2, top);
+      context.fillStyle = COLOR;
+      drawWord(context);
+
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.RGBA,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        source,
+      );
+
+      gl.viewport(0, 0, width, height);
+      gl.uniform1f(uniform.left, left / width);
+      gl.uniform1f(uniform.width, (WORD_WIDTH * scale) / width);
+      gl.uniform1f(uniform.pixel, 1 / width);
+    }
+
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const levels = [0, 0];
+
+    let pitch = 0;
+    let drive = 1;
+    let phase = 0;
+    let previous = performance.now();
+    let frame;
+
+    function draw(now) {
+      frame = requestAnimationFrame(draw);
+
+      const delta = Math.min(0.1, (now - previous) / 1000);
+      const state = live.current;
+
+      previous = now;
+
+      const ratio = Math.min(2, window.devicePixelRatio || 1);
+      const width = Math.round(canvas.clientWidth * ratio);
+      const height = Math.round(canvas.clientHeight * ratio);
+
+      if (!width || !height) return;
+
+      if (canvas.width !== width || canvas.height !== height) {
+        resize(width, height);
+      }
+
+      channels.forEach((channel, i) => {
+        const level = calm ? 0 : readLevel(channel, state.volumes[i]);
+
+        levels[i] = approach(
+          levels[i],
+          level,
+          level > levels[i] ? 0.07 : 0.3,
+          delta,
+        );
+      });
+
+      const loudness = (levels[0] + levels[1]) / 2;
+
+      // Высокие ноты сжимают волну
+
+      if (loudness > 0.02) {
+        const target = (readPitch(channels[0]) + readPitch(channels[1])) / 2;
+
+        pitch = approach(pitch, target, 0.35, delta);
+      }
+
+      drive = approach(drive, state.distortion ? 1.5 : 1, 0.3, delta);
+
+      phase += delta * Math.PI * 2 * SPEED * loudness;
+      phase %= Math.PI * 2;
+
+      const power = levels.map((level) =>
+        Math.min(MAX_POWER * drive, level * POWER * drive),
+      );
+
+      const length = LENGTH_LOW + (LENGTH_HIGH - LENGTH_LOW) * pitch;
+
+      gl.uniform1f(uniform.phase, phase);
+      gl.uniform1f(uniform.waves, 1 / length);
+      gl.uniform2f(uniform.power, power[0], power[1]);
+
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+
+    frame = requestAnimationFrame(draw);
+
+    return () => cancelAnimationFrame(frame);
+  }, [channels]);
+
+  return (
+    <section className="display" role="img" aria-label="SPECTRE">
+      <canvas ref={canvasRef} />
+    </section>
+  );
+}

@@ -10,6 +10,7 @@ import {
   sweepFrequency,
   sweepPosition,
 } from "./audio/automation.js";
+import SpectreWave from "./visual/SpectreWave.jsx";
 
 // ==============================
 // ОСНОВНЫЕ НАСТРОЙКИ
@@ -973,6 +974,14 @@ export default function App() {
             />
           </div>
         </section>
+
+        {/* Слово SPECTRE, которое искажает звук */}
+
+        <SpectreWave
+          channels={CHANNELS}
+          volumes={settings.map((item) => item.volume)}
+          distortion={distortion}
+        />
 
         {/* Автоматизация и рандом */}
 
