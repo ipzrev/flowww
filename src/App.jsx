@@ -872,21 +872,21 @@ export default function App() {
             onClick={() => toggleAutomation("sweep")}
           />
         </TogglePanel>
-      </div>
 
-      {/* Клавиши и питание */}
+        {/* Клавиши и питание */}
 
-      <div className="lower-panel">
-        <SpectrumKeys selected={selected} onSelect={toggleColor} />
+        <div className="lower-panel">
+          <SpectrumKeys selected={selected} onSelect={toggleColor} />
 
-        <button
-          className={`power-button ${power ? "powered" : ""}`}
-          aria-pressed={power}
-          disabled={busy}
-          onClick={togglePower}
-        >
-          {busy ? "загрузка" : power ? "выключить" : "включить"}
-        </button>
+          <button
+            className={`power-button ${power ? "powered" : ""}`}
+            aria-pressed={power}
+            disabled={busy}
+            onClick={togglePower}
+          >
+            {busy ? "загрузка" : power ? "выключить" : "включить"}
+          </button>
+        </div>
       </div>
 
       {error && (
