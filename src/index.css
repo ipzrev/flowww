@@ -33,24 +33,28 @@ body {
   justify-content: center;
 }
 
+/* Кнопки без обводки: плашка, как у клавиш внизу */
+
 button {
   font: inherit;
 
-  color: #ffffff;
-  background: transparent;
+  color: #9a9a9a;
+  background: rgb(255 255 255 / 5%);
 
-  border: 1px solid #383838;
+  border: none;
   border-radius: 0;
 
   cursor: pointer;
 
   transition:
-    border-color 150ms,
+    background-color 150ms,
+    color 150ms,
     opacity 150ms;
 }
 
 button:hover {
-  border-color: #888888;
+  color: #ffffff;
+  background: rgb(255 255 255 / 9%);
 }
 
 button:focus-visible,
@@ -64,8 +68,10 @@ button:disabled {
   cursor: wait;
 }
 
-.selected {
-  border-color: #ffffff;
+.selected,
+.selected:hover {
+  color: #ffffff;
+  background: rgb(255 255 255 / 18%);
 }
 
 /* ==============================
@@ -226,12 +232,6 @@ button:disabled {
   height: 47px;
 }
 
-.control-button.selected {
-  background: transparent;
-  border-color: #ffffff;
-  color: #ffffff;
-}
-
 /* ==============================
    КЛАВИШИ И ПИТАНИЕ
    ============================== */
@@ -278,24 +278,11 @@ button:disabled {
   height: 47px;
 
   color: #ffffff;
-  background: transparent;
-
-  border: 1px solid #ffffff;
-}
-
-.power-button.powered {
-  color: #ffffff;
-  background: transparent;
-
-  border-color: #ffffff;
+  background: rgb(255 255 255 / 10%);
 }
 
 .power-button:hover {
-  border-color: #888888;
-}
-
-.power-button.powered:hover {
-  border-color: #ffffff;
+  background: rgb(255 255 255 / 14%);
 }
 
 /* ==============================
