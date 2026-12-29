@@ -87,16 +87,16 @@ button:disabled {
 .synth-frame {
   /* Общая система отступов: рамок нет, группы разделяет воздух */
 
-  --gap: 24px;
+  --gap: 40px;
 
   display: grid;
 
-  /* Левая половина — wave-1, правая — wave-2 */
+  /* Формы wave-1 и wave-2, затем крутилки wave-1 и wave-2 */
 
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 
-  gap: 32px calc(var(--gap) * 2);
-  padding: 24px;
+  gap: 56px var(--gap);
+  padding: 40px;
 
   /* Подложка чуть светлее фона страницы, без обводки */
 
@@ -108,19 +108,11 @@ button:disabled {
    ============================== */
 
 .wave-panel {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-
-  column-gap: var(--gap);
-  align-content: start;
-
   min-width: 0;
 }
 
 .panel-title {
-  grid-column: 1 / -1;
-
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 
   font-size: 16px;
   line-height: 20px;
@@ -210,6 +202,8 @@ button:disabled {
    ============================== */
 
 .toggle-panel {
+  grid-column: span 2;
+
   min-width: 0;
 }
 
@@ -234,7 +228,7 @@ button:disabled {
   display: flex;
   gap: 40px;
 
-  margin-top: 16px;
+  margin-top: 24px;
 }
 
 .spectrum-keys {
@@ -298,11 +292,23 @@ button:disabled {
   }
 
   .synth-frame {
-    --gap: 16px;
+    --gap: 28px;
+
+    padding: 32px;
   }
 
   .knob-row {
     gap: 12px;
+  }
+}
+
+@media (max-width: 900px) {
+  .synth-frame {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .toggle-panel {
+    grid-column: span 1;
   }
 }
 
@@ -312,23 +318,28 @@ button:disabled {
     gap: 16px;
   }
 
-  .synth-frame {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .power-button {
     width: 100%;
   }
 }
 
 @media (max-width: 520px) {
-  .wave-panel {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 24px;
+  .synth-frame {
+    --gap: 16px;
+
+    row-gap: 40px;
+    padding: 24px;
   }
 
-  .wave-panel .panel-title {
-    margin-bottom: -8px;
+  .wave-buttons {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Крутилки и группы кнопок — на всю ширину, чтобы попадать пальцем */
+
+  .wave-panel:has(.knob-row),
+  .toggle-panel {
+    grid-column: 1 / -1;
   }
 }
 

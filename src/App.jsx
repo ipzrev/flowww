@@ -23,6 +23,8 @@ const NOTE_DURATION = "16n";
 const EASE_TIME = 0.085;
 const DISTORTION_EASING = 0.4;
 
+const WAVES = ["wave-1", "wave-2"];
+
 const WAVEFORMS = ["sine", "square", "sawtooth", "triangle"];
 
 const VELOCITIES = [0.85, 0.65, 0.75, 0.55, 0.9, 0.7, 0.6, 0.45];
@@ -227,7 +229,7 @@ function Knob({ name, value, min, max, step, initial = 0, onChange }) {
 // ВЫБОР ФОРМЫ ВОЛНЫ
 // ==============================
 
-function WavePanel({ title, selected, onSelect, values, onChange }) {
+function WaveForms({ title, selected, onSelect }) {
   return (
     <section className="wave-panel">
       <div className="panel-title">{title}</div>
@@ -244,6 +246,18 @@ function WavePanel({ title, selected, onSelect, values, onChange }) {
           </button>
         ))}
       </div>
+    </section>
+  );
+}
+
+// ==============================
+// КРУТИЛКИ ВОЛНЫ
+// ==============================
+
+function WaveKnobs({ title, values, onChange }) {
+  return (
+    <section className="wave-panel">
+      <div className="panel-title">{title}</div>
 
       <div className="knob-row">
         {PARAMETERS.map((param) => (
@@ -776,14 +790,21 @@ export default function App() {
   return (
     <main className="spectre" aria-label="SPECTRE">
       <div className="synth-frame">
-        {/* Каждая волна — отдельный блок: форма и её крутилки */}
+        {/* Слева формы обеих волн, справа все крутилки */}
 
-        {["wave-1", "wave-2"].map((title, index) => (
-          <WavePanel
+        {WAVES.map((title, index) => (
+          <WaveForms
             key={title}
             title={title}
             selected={types[index]}
             onSelect={(type) => updateWave(index, type)}
+          />
+        ))}
+
+        {WAVES.map((title, index) => (
+          <WaveKnobs
+            key={title}
+            title={title}
             values={settings[index]}
             onChange={(name, value) => updateSetting(index, name, value)}
           />
