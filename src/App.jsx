@@ -227,7 +227,7 @@ function Knob({ name, value, min, max, step, initial = 0, onChange }) {
 // ВЫБОР ФОРМЫ ВОЛНЫ
 // ==============================
 
-function WaveSelector({ title, selected, onSelect }) {
+function WavePanel({ title, selected, onSelect, values, onChange }) {
   return (
     <section className="wave-panel">
       <div className="panel-title">{title}</div>
@@ -244,18 +244,6 @@ function WaveSelector({ title, selected, onSelect }) {
           </button>
         ))}
       </div>
-    </section>
-  );
-}
-
-// ==============================
-// ГРУППА РЕГУЛЯТОРОВ
-// ==============================
-
-function WaveControls({ title, values, onChange }) {
-  return (
-    <div className="wave-controls">
-      <div className="panel-title">{title}</div>
 
       <div className="knob-row">
         {PARAMETERS.map((param) => (
@@ -267,7 +255,7 @@ function WaveControls({ title, values, onChange }) {
           />
         ))}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -293,43 +281,15 @@ function ToggleButton({ name, hotkey, active, onClick, title }) {
 }
 
 // ==============================
-// ПАНЕЛЬ АВТОМАТИЗАЦИИ
+// ГРУППА КНОПОК: ЭФФЕКТЫ, АВТОМАТИЗАЦИЯ
 // ==============================
 
-function AutomationPanel({ values, onToggle }) {
+function TogglePanel({ title, children }) {
   return (
-    <section className="automation-panel">
-      <div className="panel-title">automation</div>
+    <section className="toggle-panel">
+      <div className="panel-title">{title}</div>
 
-      <div className="automation-cell">
-        <ToggleButton
-          name="scatter"
-          hotkey="A"
-          active={values.scatter}
-          title="Random notes, rests and octaves, separate for each wave"
-          onClick={() => onToggle("scatter")}
-        />
-      </div>
-
-      <div className="automation-cell">
-        <ToggleButton
-          name="drift"
-          hotkey="S"
-          active={values.drift}
-          title="The synth changes its own notes"
-          onClick={() => onToggle("drift")}
-        />
-      </div>
-
-      <div className="automation-main">
-        <ToggleButton
-          name="sweep"
-          hotkey="D"
-          active={values.sweep}
-          title="Filter moves between left and right"
-          onClick={() => onToggle("sweep")}
-        />
-      </div>
+      <div className="toggle-row">{children}</div>
     </section>
   );
 }
@@ -816,57 +776,18 @@ export default function App() {
   return (
     <main className="spectre" aria-label="SPECTRE">
       <div className="synth-frame">
-        {/* Левый осциллятор */}
+        {/* Каждая волна — отдельный блок: форма и её крутилки */}
 
-        <WaveSelector
-          title="wave-1"
-          selected={types[0]}
-          onSelect={(type) => updateWave(0, type)}
-        />
-
-        {/* Правый осциллятор */}
-
-        <WaveSelector
-          title="wave-2"
-          selected={types[1]}
-          onSelect={(type) => updateWave(1, type)}
-        />
-
-        {/* Панель управления */}
-
-        <section className="control-panel">
-          <div className="control-groups">
-            <WaveControls
-              title="wave-1"
-              values={settings[0]}
-              onChange={(name, value) => updateSetting(0, name, value)}
-            />
-
-            <WaveControls
-              title="wave-2"
-              values={settings[1]}
-              onChange={(name, value) => updateSetting(1, name, value)}
-            />
-          </div>
-
-          {/* Эффекты */}
-
-          <div className="bottom-controls">
-            <ToggleButton
-              name="ease"
-              hotkey="Q"
-              active={ease}
-              onClick={() => setEase((prev) => !prev)}
-            />
-
-            <ToggleButton
-              name="distortion"
-              hotkey="W"
-              active={distortion}
-              onClick={() => setDistortion((prev) => !prev)}
-            />
-          </div>
-        </section>
+        {["wave-1", "wave-2"].map((title, index) => (
+          <WavePanel
+            key={title}
+            title={title}
+            selected={types[index]}
+            onSelect={(type) => updateWave(index, type)}
+            values={settings[index]}
+            onChange={(name, value) => updateSetting(index, name, value)}
+          />
+        ))}
 
         {/* Слово SPECTRE: звук искажает его, буквы включают цвета */}
 
@@ -880,9 +801,51 @@ export default function App() {
           distortion={distortion}
         />
 
+        {/* Эффекты: общие для обеих волн */}
+
+        <TogglePanel title="effects">
+          <ToggleButton
+            name="ease"
+            hotkey="Q"
+            active={ease}
+            onClick={() => setEase((prev) => !prev)}
+          />
+
+          <ToggleButton
+            name="distortion"
+            hotkey="W"
+            active={distortion}
+            onClick={() => setDistortion((prev) => !prev)}
+          />
+        </TogglePanel>
+
         {/* Автоматизация и рандом */}
 
-        <AutomationPanel values={automation} onToggle={toggleAutomation} />
+        <TogglePanel title="automation">
+          <ToggleButton
+            name="scatter"
+            hotkey="A"
+            active={automation.scatter}
+            title="Random notes, rests and octaves, separate for each wave"
+            onClick={() => toggleAutomation("scatter")}
+          />
+
+          <ToggleButton
+            name="drift"
+            hotkey="S"
+            active={automation.drift}
+            title="The synth changes its own notes"
+            onClick={() => toggleAutomation("drift")}
+          />
+
+          <ToggleButton
+            name="sweep"
+            hotkey="D"
+            active={automation.sweep}
+            title="Filter moves between left and right"
+            onClick={() => toggleAutomation("sweep")}
+          />
+        </TogglePanel>
       </div>
 
       {/* Клавиши и питание */}
