@@ -42,7 +42,7 @@ button {
   background: rgb(255 255 255 / 5%);
 
   border: none;
-  border-radius: 0;
+  border-radius: 8px;
 
   cursor: pointer;
 
@@ -353,8 +353,8 @@ button:disabled {
 
 .hotkey {
   position: absolute;
-  top: 5px;
-  right: 7px;
+  top: 6px;
+  right: 9px;
 
   font-size: 11px;
   line-height: 1;
