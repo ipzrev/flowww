@@ -7,7 +7,7 @@ import {
   WORD_WIDTH,
   drawWord,
   letterAt,
-} from "./spectreWord.js";
+} from "./flowwwWord.js";
 
 // ==============================
 // НАСТРОЙКИ ВОЛНЫ
@@ -232,10 +232,10 @@ function readPitch(channel) {
 }
 
 // ==============================
-// ЭКРАН SPECTRE
+// ЭКРАН FLOWWW
 // ==============================
 
-export default function SpectreWave({
+export default function FlowwwWave({
   channels,
   colors,
   volumes,

@@ -109,7 +109,7 @@ export function createSynthesizer(pan = 0) {
 
   const panner = new Tone.Panner(pan);
 
-  // Анализатор для экрана SPECTRE
+  // Анализатор для экрана FLOWWW
 
   const waveform = new Tone.Waveform(512);
 

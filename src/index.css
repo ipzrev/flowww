@@ -81,7 +81,7 @@ button:disabled {
    ОСНОВНОЙ КОНТЕЙНЕР
    ============================== */
 
-.spectre {
+.flowww {
   width: 81%;
   max-width: 1166px;
   padding: 30px 0;
@@ -286,7 +286,7 @@ button:disabled {
    ============================== */
 
 @media (max-width: 1280px) {
-  .spectre {
+  .flowww {
     width: 94%;
   }
 
@@ -390,7 +390,7 @@ button:disabled {
 }
 
 /* ==============================
-   ЭКРАН SPECTRE
+   ЭКРАН FLOWWW
    ============================== */
 
 .display {

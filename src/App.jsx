@@ -10,7 +10,7 @@ import {
   sweepFrequency,
   sweepPosition,
 } from "./audio/automation.js";
-import SpectreWave from "./visual/SpectreWave.jsx";
+import FlowwwWave from "./visual/FlowwwWave.jsx";
 
 // ==============================
 // ОСНОВНЫЕ НАСТРОЙКИ
@@ -38,18 +38,18 @@ const VELOCITIES = [0.85, 0.65, 0.75, 0.55, 0.9, 0.7, 0.6, 0.45];
 // НОТЫ И ЦВЕТ — Dm7
 // ==============================
 
-// Призрак в старом экране: все буквы светятся одним зелёным,
-// как люминофор осциллографов и первых мониторов.
+// Звук как поток: он течёт сквозь буквы и меняет их форму.
+// Цвет один, голубой: меняется только движение.
 
-const GREEN = "#28ff00";
+const BLUE = "#00aaff";
 
 const SPECTRUM = [
-  { color: GREEN, name: "Зелёный", wavelength: 521, note: "D4" },
-  { color: GREEN, name: "Зелёный", wavelength: 521, note: "F4" },
-  { color: GREEN, name: "Зелёный", wavelength: 521, note: "A4" },
-  { color: GREEN, name: "Зелёный", wavelength: 521, note: "C5" },
-  { color: GREEN, name: "Зелёный", wavelength: 521, note: "D5" },
-  { color: GREEN, name: "Зелёный", wavelength: 521, note: "F5" },
+  { color: BLUE, name: "Голубой", wavelength: 485, note: "D4" },
+  { color: BLUE, name: "Голубой", wavelength: 485, note: "F4" },
+  { color: BLUE, name: "Голубой", wavelength: 485, note: "A4" },
+  { color: BLUE, name: "Голубой", wavelength: 485, note: "C5" },
+  { color: BLUE, name: "Голубой", wavelength: 485, note: "D5" },
+  { color: BLUE, name: "Голубой", wavelength: 485, note: "F5" },
 ].map((item) => {
   const frequency = Tone.Frequency(item.note).toFrequency();
 
@@ -316,11 +316,11 @@ function TogglePanel({ title, children }) {
 // ЦВЕТОВОЙ СЕКВЕНСОР
 // ==============================
 
-// Кнопки нейтральные: цвет появляется только в буквах SPECTRE
+// Кнопки нейтральные: цвет появляется только в буквах FLOWWW
 
 function SpectrumKeys({ selected, onSelect }) {
   return (
-    <div className="spectrum-keys" role="group" aria-label="spectre">
+    <div className="spectrum-keys" role="group" aria-label="flowww">
       {SPECTRUM.map((item, index) => (
         <button
           key={item.name}
@@ -788,11 +788,11 @@ export default function App() {
   }, []);
 
   // ==============================
-  // ИНТЕРФЕЙС SPECTRE
+  // ИНТЕРФЕЙС FLOWWW
   // ==============================
 
   return (
-    <main className="spectre" aria-label="SPECTRE">
+    <main className="flowww" aria-label="FLOWWW">
       <div className="synth-frame">
         {/* Слева формы обеих волн, справа все крутилки */}
 
@@ -814,9 +814,9 @@ export default function App() {
           />
         ))}
 
-        {/* Слово SPECTRE: звук искажает его, буквы включают цвета */}
+        {/* Слово FLOWWW: звук искажает его, буквы включают цвета */}
 
-        <SpectreWave
+        <FlowwwWave
           channels={CHANNELS}
           colors={SPECTRUM.map((item, index) =>
             selected.includes(index) ? item.color : LETTER_OFF,

@@ -1,4 +1,4 @@
-name: Deploy SPECTRE
+name: Deploy FLOWWW
 
 on:
   push:
