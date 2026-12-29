@@ -33,43 +33,43 @@ const VELOCITIES = [0.85, 0.65, 0.75, 0.55, 0.9, 0.7, 0.6, 0.45];
 
 const SPECTRUM = [
   {
-    color: "#ff1010",
+    color: "#ff0000",
     name: "Red",
     wavelength: 700,
     note: "D4",
   },
   {
-    color: "#ff4050",
+    color: "#ff4000",
     name: "Scarlet",
     wavelength: 660,
     note: "F4",
   },
   {
-    color: "#ff781e",
+    color: "#ff8000",
     name: "Orange",
     wavelength: 610,
     note: "A4",
   },
   {
-    color: "#ffff20",
+    color: "#ffff00",
     name: "Yellow",
     wavelength: 570,
     note: "C5",
   },
   {
-    color: "#8bc34a",
+    color: "#00ff00",
     name: "Green",
     wavelength: 530,
     note: "D5",
   },
   {
-    color: "#65d9e8",
+    color: "#00ffff",
     name: "Cyan",
     wavelength: 490,
     note: "F5",
   },
   {
-    color: "#c046e8",
+    color: "#9000ff",
     name: "Violet",
     wavelength: 420,
     note: "A5",
@@ -404,19 +404,20 @@ function AutomationPanel({ values, onToggle, onChange }) {
 // ЦВЕТОВОЙ СЕКВЕНСОР
 // ==============================
 
-// Играют на буквах SPECTRE, а этот список нужен программам чтения с экрана
+// Кнопки остаются белыми: цвет появляется только в буквах SPECTRE
 
 function SpectrumKeys({ selected, onSelect }) {
   return (
-    <div className="visually-hidden" role="group" aria-label="spectre">
+    <div className="spectrum-keys" role="group" aria-label="spectre">
       {SPECTRUM.map((item, index) => (
         <button
           key={item.name}
+          className="spectrum-key"
           aria-pressed={selected.includes(index)}
+          aria-label={`${item.name}, ${item.note}`}
+          title={`${item.name} / ${item.note} / ${item.wavelength} nm`}
           onClick={() => onSelect(index)}
-        >
-          {`${item.name}, ${item.note}, ${item.wavelength} nm`}
-        </button>
+        />
       ))}
     </div>
   );
@@ -951,8 +952,6 @@ export default function App() {
           distortion={distortion}
         />
 
-        <SpectrumKeys selected={selected} onSelect={toggleColor} />
-
         {/* Автоматизация и рандом */}
 
         <AutomationPanel
@@ -962,9 +961,11 @@ export default function App() {
         />
       </div>
 
-      {/* Питание */}
+      {/* Клавиши и питание */}
 
-      <div className="power-panel">
+      <div className="lower-panel">
+        <SpectrumKeys selected={selected} onSelect={toggleColor} />
+
         <button
           className={`power-button ${power ? "powered" : ""}`}
           aria-pressed={power}

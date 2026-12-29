@@ -281,14 +281,42 @@ button:disabled {
 }
 
 /* ==============================
-   КНОПКА ПИТАНИЯ
+   КЛАВИШИ И ПИТАНИЕ
    ============================== */
 
-.power-panel {
+.lower-panel {
   display: flex;
-  justify-content: flex-end;
+  gap: 40px;
 
   margin-top: 16px;
+}
+
+.spectrum-keys {
+  flex: 1;
+
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+/* Буква выключена — 10%, включена — 20% */
+
+.spectrum-key {
+  height: 47px;
+
+  border: none;
+
+  background: rgb(255 255 255 / 10%);
+
+  transition: background-color 200ms ease-in-out;
+}
+
+.spectrum-key:hover {
+  background: rgb(255 255 255 / 14%);
+}
+
+.spectrum-key[aria-pressed="true"] {
+  background: rgb(255 255 255 / 20%);
 }
 
 .power-button {
@@ -347,6 +375,11 @@ button:disabled {
 }
 
 @media (max-width: 760px) {
+  .lower-panel {
+    flex-direction: column;
+    gap: 16px;
+  }
+
   .synth-frame {
     grid-template-columns: 1fr 1fr;
   }
@@ -366,15 +399,6 @@ button:disabled {
     grid-template-columns: 1fr;
     gap: 24px;
   }
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 /* ==============================
