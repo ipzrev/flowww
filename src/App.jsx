@@ -31,49 +31,17 @@ const VELOCITIES = [0.85, 0.65, 0.75, 0.55, 0.9, 0.7, 0.6, 0.45];
 // ЦВЕТОВОЙ СПЕКТР — Dm7
 // ==============================
 
+// Отрезок спектра: зелёный → голубой → фиолетовый.
+// Чем выше нота, тем короче волна света.
+
 const SPECTRUM = [
-  {
-    color: "#ff0000",
-    name: "Red",
-    wavelength: 700,
-    note: "D4",
-  },
-  {
-    color: "#ff4000",
-    name: "Scarlet",
-    wavelength: 660,
-    note: "F4",
-  },
-  {
-    color: "#ff8000",
-    name: "Orange",
-    wavelength: 610,
-    note: "A4",
-  },
-  {
-    color: "#ffff00",
-    name: "Yellow",
-    wavelength: 570,
-    note: "C5",
-  },
-  {
-    color: "#00ff00",
-    name: "Green",
-    wavelength: 530,
-    note: "D5",
-  },
-  {
-    color: "#00ffff",
-    name: "Cyan",
-    wavelength: 490,
-    note: "F5",
-  },
-  {
-    color: "#9000ff",
-    name: "Violet",
-    wavelength: 420,
-    note: "A5",
-  },
+  { color: "#00ff00", name: "Green", wavelength: 530, note: "D4" },
+  { color: "#00ff55", name: "Emerald", wavelength: 515, note: "F4" },
+  { color: "#00ffaa", name: "Mint", wavelength: 502, note: "A4" },
+  { color: "#00ffff", name: "Cyan", wavelength: 490, note: "C5" },
+  { color: "#30aaff", name: "Azure", wavelength: 470, note: "D5" },
+  { color: "#6055ff", name: "Indigo", wavelength: 445, note: "F5" },
+  { color: "#9000ff", name: "Violet", wavelength: 420, note: "A5" },
 ].map((item) => {
   const frequency = Tone.Frequency(item.note).toFrequency();
 
@@ -884,9 +852,7 @@ export default function App() {
   // ==============================
 
   return (
-    <main className="chroma">
-      <header className="brand">CHROMA</header>
-
+    <main className="chroma" aria-label="CHROMA">
       <div className="synth-frame">
         {/* Левый осциллятор */}
 
