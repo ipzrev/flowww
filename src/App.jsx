@@ -218,8 +218,6 @@ function Knob({ name, value, min, max, step, initial = 0, onChange }) {
             transform: `rotate(${angle}deg)`,
           }}
         />
-
-        <div className="knob-center" />
       </div>
 
       <span className="knob-value">{value.toFixed(2)}</span>
@@ -259,6 +257,8 @@ function WaveSelector({ title, selected, onSelect }) {
 function WaveControls({ title, values, onChange }) {
   return (
     <div className="wave-controls">
+      <div className="panel-title">{title}</div>
+
       <div className="knob-row">
         {PARAMETERS.map((param) => (
           <Knob
@@ -269,10 +269,6 @@ function WaveControls({ title, values, onChange }) {
           />
         ))}
       </div>
-
-      <div className="bracket" />
-
-      <div className="group-title">{title}</div>
     </div>
   );
 }

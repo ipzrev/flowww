@@ -79,19 +79,16 @@ button:disabled {
 }
 
 .synth-frame {
-  /* Общая система отступов */
+  /* Общая система отступов: рамок нет, группы разделяет воздух */
 
-  --line: 3px;
-  --cell-pad: 12px;
-  --panel-pad: 20px;
-  --group-gap: 40px;
+  --gap: 24px;
 
   display: grid;
 
   grid-template-columns: 22.5fr 22.5fr 54fr;
 
-  gap: 8px;
-  padding: 16px;
+  gap: 32px var(--gap);
+  padding: 24px;
 
   /* Подложка чуть светлее фона страницы, без обводки */
 
@@ -104,15 +101,13 @@ button:disabled {
 
 .wave-panel {
   min-width: 0;
-  border: 3px solid #404040;
 }
 
 .panel-title {
-  padding: 14px 12px;
-
-  border-bottom: 3px solid #404040;
+  margin-bottom: 16px;
 
   font-size: 16px;
+  line-height: 20px;
   font-weight: 500;
 }
 
@@ -121,7 +116,6 @@ button:disabled {
   flex-direction: column;
 
   gap: 6px;
-  padding: 12px;
 }
 
 .wave-button {
@@ -139,15 +133,12 @@ button:disabled {
   justify-content: space-between;
 
   min-width: 0;
-
-  border: 3px solid #404040;
-  padding: var(--panel-pad);
 }
 
 .control-groups {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--group-gap);
+  gap: var(--gap);
 }
 
 .wave-controls {
@@ -180,7 +171,7 @@ button:disabled {
 
   aspect-ratio: 1;
 
-  border: 3px solid white;
+  border: 1px solid white;
   border-radius: 50%;
 
   position: relative;
@@ -194,31 +185,14 @@ button:disabled {
   position: absolute;
 
   top: 0;
-  left: calc(50% - var(--line) / 2);
+  left: calc(50% - 0.5px);
 
-  width: var(--line);
+  width: 1px;
   height: 50%;
 
-  background: rgb(255 255 255 / 80%);
+  background: #ffffff;
 
   transform-origin: bottom center;
-
-  pointer-events: none;
-}
-
-.knob-center {
-  position: absolute;
-
-  top: 50%;
-  left: 50%;
-
-  width: 34%;
-  height: 34%;
-
-  border-radius: 50%;
-  background: white;
-
-  transform: translate(-50%, -50%);
 
   pointer-events: none;
 }
@@ -233,26 +207,6 @@ button:disabled {
 }
 
 /* ==============================
-   СКОБКИ ГРУПП
-   ============================== */
-
-.bracket {
-  height: 20px;
-  margin-top: 23px;
-
-  border-left: 1px solid #404040;
-  border-right: 1px solid #404040;
-  border-bottom: 1px solid #404040;
-}
-
-.group-title {
-  margin-top: 16px;
-
-  text-align: center;
-  font-size: 16px;
-}
-
-/* ==============================
    GLIDE / DISTORTION
    ============================== */
 
@@ -260,7 +214,7 @@ button:disabled {
   display: grid;
   grid-template-columns: 1fr 1fr;
 
-  gap: var(--group-gap);
+  gap: var(--gap);
 
   margin-top: 30px;
 }
@@ -361,8 +315,7 @@ button:disabled {
   }
 
   .synth-frame {
-    --panel-pad: 14px;
-    --group-gap: 16px;
+    --gap: 16px;
   }
 
   .knob-row {
@@ -382,7 +335,6 @@ button:disabled {
 
   .control-panel {
     grid-column: 1 / -1;
-    min-height: 260px;
   }
 
   .power-button {
@@ -422,9 +374,6 @@ button:disabled {
 .display {
   grid-column: 1 / -1;
 
-  /* Без рамки: вместе с gap даёт те же 16px, что и поля подложки */
-
-  padding: 8px 0;
 }
 
 .display canvas {
@@ -446,47 +395,17 @@ button:disabled {
 
   display: grid;
   grid-template-columns: subgrid;
-  align-items: center;
-
-  border: var(--line) solid #404040;
 }
 
 .automation-panel .panel-title {
   grid-column: 1 / -1;
 }
 
-/* Под кнопками wave-1 и wave-2 */
-
-.automation-cell {
-  padding: var(--cell-pad) calc(var(--cell-pad) + var(--line));
-}
-
-.automation-panel .panel-title + .automation-cell {
-  padding-left: var(--cell-pad);
-}
-
-/* Под ease и distortion */
-
-.automation-main {
-  display: grid;
-  grid-template-columns: 1fr;
-  align-items: center;
-  gap: var(--group-gap);
-
-  padding: var(--cell-pad) var(--panel-pad) var(--cell-pad)
-    calc(var(--panel-pad) + var(--line));
-}
+/* scatter и drift — под wave-1 и wave-2, sweep — под крутилками */
 
 @media (max-width: 760px) {
-  .automation-cell + .automation-cell {
-    padding-right: var(--cell-pad);
-  }
-
   .automation-main {
     grid-column: 1 / -1;
-    padding-left: var(--panel-pad);
+    margin-top: 6px;
   }
-}
-
-@media (max-width: 420px) {
 }
