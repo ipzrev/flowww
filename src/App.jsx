@@ -75,6 +75,8 @@ const CHANNELS = [wave1, wave2];
 
 const LETTER_OFF = "#2a2a2a";
 
+// chance — сила рандома, rate — номер периода в RATES (4 такта)
+
 const INITIAL_AUTOMATION = {
   scatter: false,
   drift: false,
@@ -138,8 +140,6 @@ function Knob({
   max,
   step,
   initial = 0,
-  format = (v) => v.toFixed(2),
-  inline = false,
   onChange,
 }) {
   const drag = useRef(null);
@@ -194,7 +194,7 @@ function Knob({
   }
 
   return (
-    <div className={`knob-container ${inline ? "inline" : ""}`}>
+    <div className="knob-container">
       <div
         className="knob"
         role="slider"
@@ -204,7 +204,6 @@ function Knob({
         aria-valuemin={min}
         aria-valuemax={max}
         aria-valuenow={value}
-        aria-valuetext={format(value)}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={() => {
@@ -229,7 +228,7 @@ function Knob({
         <div className="knob-center" />
       </div>
 
-      <span className="knob-value">{format(value)}</span>
+      <span className="knob-value">{value.toFixed(2)}</span>
     </div>
   );
 }
@@ -309,7 +308,7 @@ function ToggleButton({ name, hotkey, active, onClick, title }) {
 // ПАНЕЛЬ АВТОМАТИЗАЦИИ
 // ==============================
 
-function AutomationPanel({ values, onToggle, onChange }) {
+function AutomationPanel({ values, onToggle }) {
   return (
     <section className="automation-panel">
       <div className="panel-title">automation</div>
@@ -342,31 +341,6 @@ function AutomationPanel({ values, onToggle, onChange }) {
           title="Filter moves between left and right"
           onClick={() => onToggle("sweep")}
         />
-
-        <div className="knob-row">
-          <Knob
-            name="chance"
-            value={values.chance}
-            min={0}
-            max={1}
-            step={0.01}
-            initial={INITIAL_AUTOMATION.chance}
-            inline
-            onChange={(value) => onChange("chance", value)}
-          />
-
-          <Knob
-            name="rate"
-            value={values.rate}
-            min={0}
-            max={RATES.length - 1}
-            step={1}
-            initial={INITIAL_AUTOMATION.rate}
-            format={(value) => `${RATES[value]} bar`}
-            inline
-            onChange={(value) => onChange("rate", value)}
-          />
-        </div>
       </div>
     </section>
   );
@@ -496,10 +470,6 @@ export default function App() {
 
   function toggleAutomation(name) {
     setAutomation((previous) => ({ ...previous, [name]: !previous[name] }));
-  }
-
-  function updateAutomation(name, value) {
-    setAutomation((previous) => ({ ...previous, [name]: value }));
   }
 
   // ==============================
@@ -927,7 +897,6 @@ export default function App() {
         <AutomationPanel
           values={automation}
           onToggle={toggleAutomation}
-          onChange={updateAutomation}
         />
       </div>
 

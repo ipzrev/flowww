@@ -293,7 +293,7 @@ button:disabled {
   gap: 6px;
 }
 
-/* Буква выключена — 10%, включена — 20% */
+/* Буква выключена — 10%, включена — 80% */
 
 .spectrum-key {
   height: 47px;
@@ -310,7 +310,7 @@ button:disabled {
 }
 
 .spectrum-key[aria-pressed="true"] {
-  background: rgb(255 255 255 / 20%);
+  background: rgb(255 255 255 / 80%);
 }
 
 .power-button {
@@ -463,35 +463,16 @@ button:disabled {
   padding-left: var(--cell-pad);
 }
 
-/* Под группами ручек wave-1 и wave-2 */
+/* Под ease и distortion */
 
 .automation-main {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   align-items: center;
   gap: var(--group-gap);
 
   padding: var(--cell-pad) var(--panel-pad) var(--cell-pad)
     calc(var(--panel-pad) + var(--line));
-}
-
-/* Ручка с подписью справа занимает две колонки */
-
-.knob-container.inline {
-  grid-column: span 2;
-
-  display: grid;
-  grid-template-columns: subgrid;
-  align-items: center;
-}
-
-.inline .knob {
-  justify-self: center;
-}
-
-.inline .knob-value {
-  margin-top: 0;
-  white-space: nowrap;
 }
 
 @media (max-width: 760px) {
@@ -506,8 +487,4 @@ button:disabled {
 }
 
 @media (max-width: 420px) {
-  .automation-main {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
 }
