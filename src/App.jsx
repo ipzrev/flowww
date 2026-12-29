@@ -317,7 +317,7 @@ function TogglePanel({ title, children }) {
 // ЦВЕТОВОЙ СЕКВЕНСОР
 // ==============================
 
-// Кнопки остаются белыми: цвет появляется только в буквах SPECTRE
+// Кнопки нейтральные: цвет появляется только в буквах SPECTRE
 
 function SpectrumKeys({ selected, onSelect }) {
   return (

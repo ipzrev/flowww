@@ -251,24 +251,14 @@ button:disabled {
   gap: 6px;
 }
 
-/* Буква выключена — 10%, включена — 80% */
+/* Цвета как у остальных кнопок: выключена — 5%, включена — 18% */
 
 .spectrum-key {
   height: 47px;
-
-  border: none;
-
-  background: rgb(255 255 255 / 10%);
-
-  transition: background-color 200ms ease-in-out;
-}
-
-.spectrum-key:hover {
-  background: rgb(255 255 255 / 14%);
 }
 
 .spectrum-key[aria-pressed="true"] {
-  background: rgb(255 255 255 / 80%);
+  background: rgb(255 255 255 / 18%);
 }
 
 .power-button {
