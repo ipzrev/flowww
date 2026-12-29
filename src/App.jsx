@@ -259,8 +259,6 @@ function Knob({
       </div>
 
       <span className="knob-value">{format(value)}</span>
-
-      <span className="knob-label">{name}</span>
     </div>
   );
 }
