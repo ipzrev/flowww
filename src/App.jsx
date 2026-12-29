@@ -965,10 +965,14 @@ export default function App() {
           </div>
         </section>
 
-        {/* Слово SPECTRE, которое искажает звук */}
+        {/* Слово SPECTRE: звук искажает его, буквы включают цвета */}
 
         <SpectreWave
           channels={CHANNELS}
+          colors={SPECTRUM.map((item, index) =>
+            selected.includes(index) ? item.color : "#ffffff",
+          )}
+          onSelect={toggleColor}
           volumes={settings.map((item) => item.volume)}
           distortion={distortion}
         />

@@ -554,6 +554,10 @@ button:disabled {
 .display canvas {
   display: block;
   width: 100%;
+
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* ==============================

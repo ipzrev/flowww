@@ -59,15 +59,32 @@ export const WORD_WIDTH =
   WORD.reduce((sum, letter) => sum + letter.width, 0) +
   LETTER_GAP * (WORD.length - 1);
 
-export function drawWord(context) {
+// Каждая буква рисуется своим цветом
+
+export function drawWord(context, colors) {
   let x = 0;
 
-  WORD.forEach(({ left, top, width, path }) => {
+  WORD.forEach(({ left, top, width, path }, index) => {
     context.save();
     context.translate(x - left, -top);
+    context.fillStyle = colors[index];
     context.fill(new Path2D(path));
     context.restore();
 
     x += width + LETTER_GAP;
   });
+}
+
+// Номер буквы по положению в слове от 0 до 1
+
+export function letterAt(position) {
+  let end = -LETTER_GAP / 2;
+
+  const index = WORD.findIndex(({ width }) => {
+    end += width + LETTER_GAP;
+
+    return position * WORD_WIDTH < end;
+  });
+
+  return index === -1 ? WORD.length - 1 : index;
 }

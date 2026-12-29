@@ -1,6 +1,11 @@
 import { useEffect, useRef } from "react";
 
-import { LETTER_HEIGHT, WORD_WIDTH, drawWord } from "./spectreWord.js";
+import {
+  LETTER_HEIGHT,
+  WORD_WIDTH,
+  drawWord,
+  letterAt,
+} from "./spectreWord.js";
 
 // ==============================
 // НАСТРОЙКИ ВОЛНЫ
@@ -26,7 +31,6 @@ const PITCH_HIGH = 880;
 const SPEED = 0.95;
 
 const BACKGROUND = "#121212";
-const COLOR = "#ffffff";
 
 // ==============================
 // ШЕЙДЕР
@@ -111,6 +115,26 @@ function createProgram(gl) {
 }
 
 // ==============================
+// КАКАЯ БУКВА ВИДНА В ТОЧКЕ
+// Та же формула, что в шейдере
+// ==============================
+
+function smoothstep(from, to, value) {
+  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
+
+  return t * t * (3 - 2 * t);
+}
+
+function visibleLetter(t, { phase, waves, power }) {
+  const k = Math.PI * 2 * waves;
+  const edge = smoothstep(0, 0.3, t) * smoothstep(0, 0.3, 1 - t);
+  const side = smoothstep(0.25, 0.75, t);
+  const strength = power[0] + (power[1] - power[0]) * side;
+
+  return letterAt(t - (strength / k) * edge * Math.sin(k * (t - 0.5) - phase));
+}
+
+// ==============================
 // ЗВУК
 // ==============================
 
@@ -145,13 +169,24 @@ function readPitch(channel) {
 // ЭКРАН SPECTRE
 // ==============================
 
-export default function SpectreWave({ channels, volumes, distortion }) {
+export default function SpectreWave({
+  channels,
+  colors,
+  volumes,
+  distortion,
+  onSelect,
+}) {
   const canvasRef = useRef(null);
-  const live = useRef({ volumes, distortion });
+  const live = useRef({ colors, volumes, distortion });
+
+  // Последний кадр волны и буква, на которую нажали
+
+  const wave = useRef({ phase: 0, waves: 1, power: [0, 0] });
+  const pressed = useRef(null);
 
   useEffect(() => {
-    live.current = { volumes, distortion };
-  }, [volumes, distortion]);
+    live.current = { colors, volumes, distortion };
+  }, [colors, volumes, distortion]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -195,9 +230,11 @@ export default function SpectreWave({ channels, volumes, distortion }) {
 
     gl.uniform4f(uniform.background, shade, shade, shade, 1);
 
-    // Слово рисуется заново только при смене размера
+    // Слово рисуется заново только при смене размера или цветов
 
-    function resize(width, height) {
+    let painted = "";
+
+    function paint(width, height, letters) {
       canvas.width = width;
       canvas.height = height;
 
@@ -213,8 +250,7 @@ export default function SpectreWave({ channels, volumes, distortion }) {
       // Слово занимает экран от края до края
 
       context.scale(source.width / WORD_WIDTH, height / LETTER_HEIGHT);
-      context.fillStyle = COLOR;
-      drawWord(context);
+      drawWord(context, letters);
 
       gl.texImage2D(
         gl.TEXTURE_2D,
@@ -252,8 +288,11 @@ export default function SpectreWave({ channels, volumes, distortion }) {
 
       if (!width || !height) return;
 
-      if (canvas.width !== width || canvas.height !== height) {
-        resize(width, height);
+      const version = [width, height, ...state.colors].join();
+
+      if (painted !== version) {
+        paint(width, height, state.colors);
+        painted = version;
       }
 
       channels.forEach((channel, i) => {
@@ -288,6 +327,8 @@ export default function SpectreWave({ channels, volumes, distortion }) {
 
       const length = LENGTH_LOW + (LENGTH_HIGH - LENGTH_LOW) * pitch;
 
+      wave.current = { phase, waves: 1 / length, power };
+
       gl.uniform1f(uniform.phase, phase);
       gl.uniform1f(uniform.waves, 1 / length);
       gl.uniform2f(uniform.power, power[0], power[1]);
@@ -300,10 +341,29 @@ export default function SpectreWave({ channels, volumes, distortion }) {
     return () => cancelAnimationFrame(frame);
   }, [channels]);
 
+  // Буква запоминается в момент касания: пока палец отпускают, волна уходит
+
+  function handlePointerDown(e) {
+    const box = e.currentTarget.getBoundingClientRect();
+
+    pressed.current = visibleLetter(
+      (e.clientX - box.left) / box.width,
+      wave.current,
+    );
+  }
+
+  function handleClick() {
+    if (pressed.current !== null) onSelect(pressed.current);
+
+    pressed.current = null;
+  }
+
   return (
     <section className="display" role="img" aria-label="SPECTRE">
       <canvas
         ref={canvasRef}
+        onPointerDown={handlePointerDown}
+        onClick={handleClick}
         style={{ aspectRatio: WORD_WIDTH / LETTER_HEIGHT }}
       />
     </section>
