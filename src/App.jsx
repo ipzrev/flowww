@@ -60,14 +60,12 @@ const SPECTRUM = [
 const PARAMETERS = [
   { name: "attack", min: 0, max: 1, step: 0.01 },
   { name: "sustain", min: 0, max: 1, step: 0.01 },
-  { name: "release", min: 0, max: 1, step: 0.01 },
   { name: "volume", min: 0, max: 1, step: 0.01, initial: 0.2 },
 ];
 
 const INITIAL_SETTINGS = {
   attack: 0,
   sustain: 0,
-  release: 0,
   volume: 0.2,
 };
 
@@ -417,9 +415,9 @@ export default function App() {
 
       channel.synth.envelope.sustain = params.sustain;
 
-      // Release
+      // Release: короткий и постоянный
 
-      channel.synth.envelope.release = 0.03 + params.release * 5;
+      channel.synth.envelope.release = 0.03;
 
       // Volume
 

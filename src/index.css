@@ -154,9 +154,12 @@ button:disabled {
 .knob-row {
   display: grid;
 
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Крайние крутилки стоят по краям колонки */
 
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 72px));
+  justify-content: space-between;
+
+  gap: 16px;
 }
 
 /* ==============================
@@ -173,7 +176,6 @@ button:disabled {
 
 .knob {
   width: 100%;
-  max-width: 56px;
 
   aspect-ratio: 1;
 
@@ -308,7 +310,7 @@ button:disabled {
   }
 
   .knob-row {
-    gap: 6px;
+    gap: 12px;
   }
 }
 
