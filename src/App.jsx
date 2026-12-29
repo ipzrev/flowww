@@ -31,17 +31,17 @@ const VELOCITIES = [0.85, 0.65, 0.75, 0.55, 0.9, 0.7, 0.6, 0.45];
 // ЦВЕТОВОЙ СПЕКТР — Dm7
 // ==============================
 
-// Розовый → фиолетовый на полной насыщенности.
-// Чем выше нота, тем холоднее оттенок.
+// Отрезок спектра: зелёный → голубой.
+// Чем выше нота, тем короче волна света.
 
 const SPECTRUM = [
-  { color: "#ff00aa", name: "Pink", note: "D4" },
-  { color: "#ff00cd", name: "Fuchsia", note: "F4" },
-  { color: "#ff00f1", name: "Magenta", note: "A4" },
-  { color: "#ea00ff", name: "Orchid", note: "C5" },
-  { color: "#c600ff", name: "Purple", note: "D5" },
-  { color: "#a300ff", name: "Amethyst", note: "F5" },
-  { color: "#8000ff", name: "Violet", note: "A5" },
+  { color: "#00ff55", name: "Green", wavelength: 515, note: "D4" },
+  { color: "#00ff71", name: "Emerald", wavelength: 511, note: "F4" },
+  { color: "#00ff8e", name: "Jade", wavelength: 507, note: "A4" },
+  { color: "#00ffaa", name: "Mint", wavelength: 503, note: "C5" },
+  { color: "#00ffc6", name: "Turquoise", wavelength: 498, note: "D5" },
+  { color: "#00ffe3", name: "Aqua", wavelength: 494, note: "F5" },
+  { color: "#00ffff", name: "Cyan", wavelength: 490, note: "A5" },
 ].map((item) => {
   const frequency = Tone.Frequency(item.note).toFrequency();
 
@@ -353,7 +353,7 @@ function SpectrumKeys({ selected, onSelect }) {
           className="spectrum-key"
           aria-pressed={selected.includes(index)}
           aria-label={`${item.name}, ${item.note}`}
-          title={`${item.name} / ${item.note}`}
+          title={`${item.name} / ${item.note} / ${item.wavelength} nm`}
           onClick={() => onSelect(index)}
         />
       ))}
