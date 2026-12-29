@@ -23,9 +23,14 @@ const NOTE_DURATION = "16n";
 const EASE_TIME = 0.085;
 const DISTORTION_EASING = 0.4;
 
-const WAVES = ["wave-1", "wave-2"];
+const WAVES = ["волна 1", "волна 2"];
 
-const WAVEFORMS = ["sine", "square", "sawtooth", "triangle"];
+const WAVEFORMS = [
+  { type: "sine", label: "синус" },
+  { type: "square", label: "квадрат" },
+  { type: "sawtooth", label: "пила" },
+  { type: "triangle", label: "треугольник" },
+];
 
 const VELOCITIES = [0.85, 0.65, 0.75, 0.55, 0.9, 0.7, 0.6, 0.45];
 
@@ -39,13 +44,13 @@ const VELOCITIES = [0.85, 0.65, 0.75, 0.55, 0.9, 0.7, 0.6, 0.45];
 const GREEN = "#28ff00";
 
 const SPECTRUM = [
-  { color: GREEN, name: "Green", wavelength: 521, note: "D4" },
-  { color: GREEN, name: "Green", wavelength: 521, note: "F4" },
-  { color: GREEN, name: "Green", wavelength: 521, note: "A4" },
-  { color: GREEN, name: "Green", wavelength: 521, note: "C5" },
-  { color: GREEN, name: "Green", wavelength: 521, note: "D5" },
-  { color: GREEN, name: "Green", wavelength: 521, note: "F5" },
-  { color: GREEN, name: "Green", wavelength: 521, note: "A5" },
+  { color: GREEN, name: "Зелёный", wavelength: 521, note: "D4" },
+  { color: GREEN, name: "Зелёный", wavelength: 521, note: "F4" },
+  { color: GREEN, name: "Зелёный", wavelength: 521, note: "A4" },
+  { color: GREEN, name: "Зелёный", wavelength: 521, note: "C5" },
+  { color: GREEN, name: "Зелёный", wavelength: 521, note: "D5" },
+  { color: GREEN, name: "Зелёный", wavelength: 521, note: "F5" },
+  { color: GREEN, name: "Зелёный", wavelength: 521, note: "A5" },
 ].map((item) => {
   const frequency = Tone.Frequency(item.note).toFrequency();
 
@@ -60,9 +65,9 @@ const SPECTRUM = [
 // ==============================
 
 const PARAMETERS = [
-  { name: "attack", min: 0, max: 1, step: 0.01 },
-  { name: "sustain", min: 0, max: 1, step: 0.01 },
-  { name: "volume", min: 0, max: 1, step: 0.01, initial: 0.2 },
+  { name: "attack", label: "атака", min: 0, max: 1, step: 0.01 },
+  { name: "sustain", label: "удержание", min: 0, max: 1, step: 0.01 },
+  { name: "volume", label: "громкость", min: 0, max: 1, step: 0.01, initial: 0.2 },
 ];
 
 const INITIAL_SETTINGS = {
@@ -135,7 +140,7 @@ function createEaseCurve(from, to) {
 // КРУГЛЫЙ РЕГУЛЯТОР
 // ==============================
 
-function Knob({ name, value, min, max, step, initial = 0, onChange }) {
+function Knob({ label, value, min, max, step, initial = 0, onChange }) {
   const drag = useRef(null);
 
   const angle = -135 + ((value - min) / (max - min)) * 270;
@@ -193,8 +198,8 @@ function Knob({ name, value, min, max, step, initial = 0, onChange }) {
         className="knob"
         role="slider"
         tabIndex={0}
-        title={name}
-        aria-label={name}
+        title={label}
+        aria-label={label}
         aria-valuemin={min}
         aria-valuemax={max}
         aria-valuenow={value}
@@ -235,14 +240,14 @@ function WaveForms({ title, selected, onSelect }) {
       <div className="panel-title">{title}</div>
 
       <div className="wave-buttons">
-        {WAVEFORMS.map((type) => (
+        {WAVEFORMS.map(({ type, label }) => (
           <button
             key={type}
             className={`wave-button ${selected === type ? "selected" : ""}`}
             aria-pressed={selected === type}
             onClick={() => onSelect(type)}
           >
-            {type}
+            {label}
           </button>
         ))}
       </div>
@@ -323,7 +328,7 @@ function SpectrumKeys({ selected, onSelect }) {
           className="spectrum-key"
           aria-pressed={selected.includes(index)}
           aria-label={`${item.name}, ${item.note}`}
-          title={`${item.name} / ${item.note} / ${item.wavelength} nm`}
+          title={`${item.name} / ${item.note} / ${item.wavelength} нм`}
           onClick={() => onSelect(index)}
         />
       ))}
@@ -824,16 +829,16 @@ export default function App() {
 
         {/* Эффекты: общие для обеих волн */}
 
-        <TogglePanel title="effects">
+        <TogglePanel title="эффекты">
           <ToggleButton
-            name="ease"
+            name="плавность"
             hotkey="Q"
             active={ease}
             onClick={() => setEase((prev) => !prev)}
           />
 
           <ToggleButton
-            name="distortion"
+            name="искажение"
             hotkey="W"
             active={distortion}
             onClick={() => setDistortion((prev) => !prev)}
@@ -842,28 +847,28 @@ export default function App() {
 
         {/* Автоматизация и рандом */}
 
-        <TogglePanel title="automation">
+        <TogglePanel title="автоматизация">
           <ToggleButton
-            name="scatter"
+            name="разброс"
             hotkey="A"
             active={automation.scatter}
-            title="Random notes, rests and octaves, separate for each wave"
+            title="Случайные ноты, паузы и октавы, у каждой волны свои"
             onClick={() => toggleAutomation("scatter")}
           />
 
           <ToggleButton
-            name="drift"
+            name="дрейф"
             hotkey="S"
             active={automation.drift}
-            title="The synth changes its own notes"
+            title="Синтезатор сам меняет ноты"
             onClick={() => toggleAutomation("drift")}
           />
 
           <ToggleButton
-            name="sweep"
+            name="качание"
             hotkey="D"
             active={automation.sweep}
-            title="Filter moves between left and right"
+            title="Фильтр ходит между левым и правым ухом"
             onClick={() => toggleAutomation("sweep")}
           />
         </TogglePanel>
@@ -880,7 +885,7 @@ export default function App() {
           disabled={busy}
           onClick={togglePower}
         >
-          {busy ? "loading" : power ? "turn off" : "turn on"}
+          {busy ? "загрузка" : power ? "выключить" : "включить"}
         </button>
       </div>
 
