@@ -28,24 +28,22 @@ const WAVEFORMS = ["sine", "square", "sawtooth", "triangle"];
 const VELOCITIES = [0.85, 0.65, 0.75, 0.55, 0.9, 0.7, 0.6, 0.45];
 
 // ==============================
-// ЦВЕТОВОЙ СПЕКТР — Dm7
+// НОТЫ И ЦВЕТ — Dm7
 // ==============================
 
 // Нота C5 (523 Гц), поднятая на 40 октав, попадает в зелёный свет: 521 нм.
-// Это середина ряда. Остальные зелёные стоят вокруг неё с шагом 6 нм:
-// чем выше нота, тем короче волна света.
+// Это средняя нота синтезатора, поэтому всё слово светится её цветом.
+
+const GREEN = "#28ff00";
 
 const SPECTRUM = [
-  { color: "#6aff00", name: "Lime", wavelength: 539, note: "D4" },
-  { color: "#54ff00", name: "Leaf", wavelength: 533, note: "F4" },
-  { color: "#3eff00", name: "Grass", wavelength: 527, note: "A4" },
-  { color: "#28ff00", name: "Green", wavelength: 521, note: "C5" },
-  { color: "#12ff00", name: "Neon", wavelength: 515, note: "D5" },
-  { color: "#00ff0d", name: "Emerald", wavelength: 509, note: "F5" },
-
-  // A5 на 40 октав выше — 310 нм, ультрафиолет: ноту слышно, а цвета не видно
-
-  { color: "#2a2a2a", name: "Ultraviolet", wavelength: 310, note: "A5" },
+  { color: GREEN, name: "Green", wavelength: 521, note: "D4" },
+  { color: GREEN, name: "Green", wavelength: 521, note: "F4" },
+  { color: GREEN, name: "Green", wavelength: 521, note: "A4" },
+  { color: GREEN, name: "Green", wavelength: 521, note: "C5" },
+  { color: GREEN, name: "Green", wavelength: 521, note: "D5" },
+  { color: GREEN, name: "Green", wavelength: 521, note: "F5" },
+  { color: GREEN, name: "Green", wavelength: 521, note: "A5" },
 ].map((item) => {
   const frequency = Tone.Frequency(item.note).toFrequency();
 
@@ -324,7 +322,7 @@ function AutomationPanel({ values, onToggle }) {
           name="drift"
           hotkey="S"
           active={values.drift}
-          title="The spectrum changes its own colors"
+          title="The synth changes its own notes"
           onClick={() => onToggle("drift")}
         />
       </div>

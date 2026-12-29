@@ -70,11 +70,6 @@ export const LETTER_CENTERS = WORD.map(({ width }, index) => {
   return (start + width / 2) / WORD_WIDTH;
 });
 
-// Где начинается последняя буква, доля ширины слова
-
-export const LAST_LETTER_START =
-  1 - (WORD[WORD.length - 1].width + LETTER_GAP / 2) / WORD_WIDTH;
-
 export function drawWord(context) {
   let x = 0;
 

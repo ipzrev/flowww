@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 
 import {
-  LAST_LETTER_START,
   LETTER_CENTERS,
   LETTER_HEIGHT,
   WORD_WIDTH,
@@ -81,7 +80,6 @@ uniform float centers[7];
 uniform float flow;
 uniform float bleed;
 uniform float lift;
-uniform float last;
 
 // Сила волны: слева от wave-1, справа от wave-2
 
@@ -140,13 +138,7 @@ void main() {
 
   // Смешение в линейном свете, чтобы переходы не темнели
 
-  vec3 light = inkAt(place + flow * stream);
-
-  // Последняя буква держит свой серый: чужой цвет в неё не затекает
-
-  light = mix(light, inks[6], step(last, place));
-
-  vec3 ink = pow(light, vec3(1.0 / 2.2));
+  vec3 ink = pow(inkAt(place + flow * stream), vec3(1.0 / 2.2));
 
   gl_FragColor = vec4(mix(background, ink, mask), 1.0);
 }
@@ -302,7 +294,6 @@ export default function SpectreWave({
         "flow",
         "bleed",
         "lift",
-        "last",
       ].map((name) => [name, gl.getUniformLocation(program, name)]),
     );
 
@@ -310,7 +301,6 @@ export default function SpectreWave({
 
     gl.uniform3f(uniform.background, shade, shade, shade);
     gl.uniform1fv(uniform.centers, LETTER_CENTERS);
-    gl.uniform1f(uniform.last, LAST_LETTER_START);
 
     // Слово рисуется заново только при смене размера
 
