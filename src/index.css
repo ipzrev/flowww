@@ -72,7 +72,7 @@ button:disabled {
    ОСНОВНОЙ КОНТЕЙНЕР
    ============================== */
 
-.chroma {
+.spectre {
   width: 81%;
   max-width: 1166px;
   padding: 30px 0;
@@ -354,7 +354,7 @@ button:disabled {
    ============================== */
 
 @media (max-width: 1100px) {
-  .chroma {
+  .spectre {
     width: 94%;
   }
 

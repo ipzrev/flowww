@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "chroma",
+      "name": "spectre",
       "dependencies": {
         "react": "^19.3.1",
         "react-dom": "^19.3.1",

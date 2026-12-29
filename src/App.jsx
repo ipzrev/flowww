@@ -822,11 +822,11 @@ export default function App() {
   }, []);
 
   // ==============================
-  // ИНТЕРФЕЙС CHROMA
+  // ИНТЕРФЕЙС SPECTRE
   // ==============================
 
   return (
-    <main className="chroma" aria-label="CHROMA">
+    <main className="spectre" aria-label="SPECTRE">
       <div className="synth-frame">
         {/* Левый осциллятор */}
 
