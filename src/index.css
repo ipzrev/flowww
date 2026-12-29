@@ -5,6 +5,8 @@
    ============================== */
 
 :root {
+  --radius: 8px;
+
   font-family: "Inter", sans-serif;
   font-weight: 500;
   font-size: 16px;
@@ -43,7 +45,7 @@ button {
   background: rgb(255 255 255 / 5%);
 
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius);
 
   cursor: pointer;
 
@@ -89,6 +91,7 @@ button:disabled {
   /* Общая система отступов: рамок нет, группы разделяет воздух */
 
   --gap: 40px;
+  --pad: 40px;
 
   display: grid;
 
@@ -97,7 +100,11 @@ button:disabled {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 
   gap: 56px var(--gap);
-  padding: 40px;
+  padding: var(--pad);
+
+  /* Внешний радиус = радиус кнопок + отступ до них: дуги идут параллельно */
+
+  border-radius: calc(var(--radius) + var(--pad));
 
   /* Подложка чуть светлее фона страницы, без обводки */
 
@@ -298,8 +305,7 @@ button:disabled {
 
   .synth-frame {
     --gap: 28px;
-
-    padding: 32px;
+    --pad: 32px;
   }
 
   .knob-row {
@@ -331,9 +337,9 @@ button:disabled {
 @media (max-width: 600px) {
   .synth-frame {
     --gap: 16px;
+    --pad: 24px;
 
     row-gap: 40px;
-    padding: 24px;
   }
 
   .wave-buttons {
