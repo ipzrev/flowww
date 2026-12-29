@@ -238,9 +238,9 @@ button:disabled {
   height: 20px;
   margin-top: 23px;
 
-  border-left: 3px solid white;
-  border-right: 3px solid white;
-  border-bottom: 3px solid white;
+  border-left: 3px solid #404040;
+  border-right: 3px solid #404040;
+  border-bottom: 3px solid #404040;
 }
 
 .group-title {
