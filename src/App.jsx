@@ -39,17 +39,17 @@ const VELOCITIES = [0.85, 0.65, 0.75, 0.55, 0.9, 0.7, 0.6, 0.45];
 // ==============================
 
 // Звук как поток: он течёт сквозь буквы и меняет их форму.
-// Цвет один, синий: меняется только движение.
+// Цвет один, розовый: меняется только движение.
 
-const BLUE = "#0040ff";
+const PINK = "#f200a2";
 
 const SPECTRUM = [
-  { color: BLUE, name: "Синий", wavelength: 465, note: "D4" },
-  { color: BLUE, name: "Синий", wavelength: 465, note: "F4" },
-  { color: BLUE, name: "Синий", wavelength: 465, note: "A4" },
-  { color: BLUE, name: "Синий", wavelength: 465, note: "C5" },
-  { color: BLUE, name: "Синий", wavelength: 465, note: "D5" },
-  { color: BLUE, name: "Синий", wavelength: 465, note: "F5" },
+  { color: PINK, name: "Розовый", note: "D4" },
+  { color: PINK, name: "Розовый", note: "F4" },
+  { color: PINK, name: "Розовый", note: "A4" },
+  { color: PINK, name: "Розовый", note: "C5" },
+  { color: PINK, name: "Розовый", note: "D5" },
+  { color: PINK, name: "Розовый", note: "F5" },
 ].map((item) => {
   const frequency = Tone.Frequency(item.note).toFrequency();
 
@@ -327,7 +327,7 @@ function SpectrumKeys({ selected, onSelect }) {
           className="spectrum-key"
           aria-pressed={selected.includes(index)}
           aria-label={`${item.name}, ${item.note}`}
-          title={`${item.name} / ${item.note} / ${item.wavelength} нм`}
+          title={`${item.name} / ${item.note}`}
           onClick={() => onSelect(index)}
         />
       ))}

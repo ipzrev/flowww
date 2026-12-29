@@ -10,14 +10,14 @@
   font-size: 16px;
 
   color: #ffffff;
-  /* Тёмный фон в крупную клетку, корпус белый */
+  /* Розовый фон в крупную клетку, корпус белый */
 
-  --grid: #242424;
+  --grid: rgb(255 255 255 / 35%);
 
   background:
     linear-gradient(var(--grid) 1px, transparent 1px) 50% 50% / 120px 120px,
     linear-gradient(90deg, var(--grid) 1px, transparent 1px) 50% 50% / 120px 120px,
-    #080808;
+    #f200a2;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -67,7 +67,7 @@ button:hover {
 
 button:focus-visible,
 .knob:focus-visible {
-  outline: 2px solid #0040ff;
+  outline: 2px solid #f200a2;
   outline-offset: 4px;
 }
 
@@ -107,7 +107,7 @@ button:disabled {
   gap: 56px var(--gap);
   padding: var(--pad);
 
-  /* Белый корпус на тёмной сетке, углы прямые */
+  /* Белый корпус на розовой сетке, углы прямые */
 
   background: #ffffff;
 }
@@ -280,7 +280,7 @@ button:disabled {
    ============================== */
 
 .error {
-  color: #ff6666;
+  color: #ffffff;
   margin-top: 20px;
 }
 
