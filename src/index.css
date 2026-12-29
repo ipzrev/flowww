@@ -10,14 +10,7 @@
   font-size: 16px;
 
   color: #ffffff;
-  /* Розовый фон в крупную клетку, корпус белый */
-
-  --grid: rgb(255 255 255 / 35%);
-
-  background:
-    linear-gradient(var(--grid) 1px, transparent 1px) 50% 50% / 120px 120px,
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 50% 50% / 120px 120px,
-    #f200a2;
+  background: #ececec;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -107,7 +100,7 @@ button:disabled {
   gap: 56px var(--gap);
   padding: var(--pad);
 
-  /* Белый корпус на розовой сетке, углы прямые */
+  /* Белый корпус, углы прямые */
 
   background: #ffffff;
 }
@@ -280,7 +273,7 @@ button:disabled {
    ============================== */
 
 .error {
-  color: #ffffff;
+  color: #c62828;
   margin-top: 20px;
 }
 
