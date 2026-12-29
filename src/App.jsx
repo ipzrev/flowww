@@ -1,6 +1,15 @@
 import { useState, useRef, useEffect } from "react";
 import * as Tone from "tone";
 import { wave1, wave2, initAudio } from "./audio/engine.js";
+import {
+  RATES,
+  STEPS_PER_BAR,
+  SWEEP_OPEN,
+  driftColors,
+  scatterStep,
+  sweepFrequency,
+  sweepPosition,
+} from "./audio/automation.js";
 
 // ==============================
 // ОСНОВНЫЕ НАСТРОЙКИ
@@ -18,7 +27,7 @@ const WAVEFORMS = ["sine", "square", "sawtooth", "triangle"];
 const VELOCITIES = [0.85, 0.65, 0.75, 0.55, 0.9, 0.7, 0.6, 0.45];
 
 // ==============================
-// ЦВЕТОВОЙ СПЕКТР — DM7
+// ЦВЕТОВОЙ СПЕКТР — Dm7
 // ==============================
 
 const SPECTRUM = [
@@ -82,17 +91,38 @@ const PARAMETERS = [
   { name: "attack", min: 0, max: 1, step: 0.01 },
   { name: "sustain", min: 0, max: 1, step: 0.01 },
   { name: "release", min: 0, max: 1, step: 0.01 },
-  { name: "volume", min: 0, max: 1, step: 0.01 },
+  { name: "volume", min: 0, max: 1, step: 0.01, initial: 0.2 },
 ];
 
-const ZERO_SETTINGS = {
+const INITIAL_SETTINGS = {
   attack: 0,
   sustain: 0,
   release: 0,
-  volume: 0,
+  volume: 0.2,
 };
 
 const CHANNELS = [wave1, wave2];
+
+const SILENT_VIEW = { playing: [null, null], sweep: [1, 1] };
+
+const INITIAL_AUTOMATION = {
+  scatter: false,
+  drift: false,
+  sweep: false,
+  chance: 0.4,
+  rate: 1,
+};
+
+// Физические клавиши: работают в любой раскладке
+
+const KEY_ACTIONS = {
+  KeyQ: "ease",
+  KeyW: "distortion",
+  KeyA: "scatter",
+  KeyS: "drift",
+  KeyD: "sweep",
+  Space: "power",
+};
 
 // ==============================
 // ГЕНЕРАЦИЯ АРПЕДЖИО
@@ -101,8 +131,7 @@ const CHANNELS = [wave1, wave2];
 function createArpeggio(selected) {
   const ascending = selected
     .slice()
-    .sort((a, b) => a - b)
-    .map((index) => SPECTRUM[index].frequency);
+    .sort((a, b) => a - b);
 
   if (ascending.length <= 2) {
     return ascending;
@@ -134,7 +163,16 @@ function createEaseCurve(from, to) {
 // КРУГЛЫЙ РЕГУЛЯТОР
 // ==============================
 
-function Knob({ name, value, min, max, step, onChange }) {
+function Knob({
+  name,
+  value,
+  min,
+  max,
+  step,
+  initial = 0,
+  format = (v) => v.toFixed(2),
+  onChange,
+}) {
   const drag = useRef(null);
 
   const angle = -135 + ((value - min) / (max - min)) * 270;
@@ -142,7 +180,7 @@ function Knob({ name, value, min, max, step, onChange }) {
   function update(next) {
     const clamped = Math.min(max, Math.max(min, next));
 
-    onChange(Number(clamped.toFixed(2)));
+    onChange(Number((Math.round(clamped / step) * step).toFixed(2)));
   }
 
   function handlePointerDown(e) {
@@ -197,6 +235,7 @@ function Knob({ name, value, min, max, step, onChange }) {
         aria-valuemin={min}
         aria-valuemax={max}
         aria-valuenow={value}
+        aria-valuetext={format(value)}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={() => {
@@ -209,7 +248,7 @@ function Knob({ name, value, min, max, step, onChange }) {
           drag.current = null;
         }}
         onKeyDown={handleKeyDown}
-        onDoubleClick={() => update(0)}
+        onDoubleClick={() => update(initial)}
       >
         <div
           className="knob-indicator"
@@ -221,7 +260,9 @@ function Knob({ name, value, min, max, step, onChange }) {
         <div className="knob-center" />
       </div>
 
-      <span className="knob-value">{value.toFixed(2)}</span>
+      <span className="knob-value">{format(value)}</span>
+
+      <span className="knob-label">{name}</span>
     </div>
   );
 }
@@ -277,10 +318,163 @@ function WaveControls({ title, values, onChange }) {
 }
 
 // ==============================
+// КНОПКА С КЛАВИШЕЙ
+// ==============================
+
+function ToggleButton({ name, hotkey, active, onClick, title }) {
+  return (
+    <button
+      className={`control-button ${active ? "selected" : ""}`}
+      aria-pressed={active}
+      aria-label={name}
+      title={title}
+      onClick={onClick}
+    >
+      {name}
+      <span className="hotkey" aria-hidden="true">
+        {hotkey}
+      </span>
+    </button>
+  );
+}
+
+// ==============================
+// ОСЦИЛЛОГРАФ ГОЛОСА
+// ==============================
+
+function Scope({ channel, colorIndex, volume, sweep }) {
+  const canvasRef = useRef(null);
+  const look = useRef({ color: "#404040", volume: 0 });
+
+  useEffect(() => {
+    // Во время паузы остаётся последний цвет
+
+    if (colorIndex !== null) look.current.color = SPECTRUM[colorIndex].color;
+
+    look.current.volume = volume;
+  }, [colorIndex, volume]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const context = canvas.getContext("2d");
+
+    let frame;
+
+    function draw() {
+      frame = requestAnimationFrame(draw);
+
+      const ratio = window.devicePixelRatio || 1;
+      const width = Math.round(canvas.clientWidth * ratio);
+      const height = Math.round(canvas.clientHeight * ratio);
+
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+
+      const values = channel.waveform.getValue();
+      const scale = height * Math.sqrt(look.current.volume);
+
+      context.clearRect(0, 0, width, height);
+      context.beginPath();
+
+      values.forEach((value, i) => {
+        const x = (i / (values.length - 1)) * width;
+        const y = height / 2 - value * scale;
+
+        if (i === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      });
+
+      context.lineWidth = 3 * ratio;
+      context.strokeStyle = look.current.color;
+      context.stroke();
+    }
+
+    draw();
+
+    return () => cancelAnimationFrame(frame);
+  }, [channel]);
+
+  return (
+    <div className="scope" aria-hidden="true">
+      <canvas ref={canvasRef} className="scope-canvas" />
+
+      {/* Насколько открыт фильтр sweep */}
+
+      <div className="scope-sweep">
+        <div style={{ transform: `scaleX(${sweep})` }} />
+      </div>
+    </div>
+  );
+}
+
+// ==============================
+// ПАНЕЛЬ АВТОМАТИЗАЦИИ
+// ==============================
+
+function AutomationPanel({ values, onToggle, onChange }) {
+  return (
+    <section className="automation-panel">
+      <div className="automation-title">automation</div>
+
+      <div className="automation-buttons">
+        <ToggleButton
+          name="scatter"
+          hotkey="A"
+          active={values.scatter}
+          title="Random notes, rests and octaves, separate for each wave"
+          onClick={() => onToggle("scatter")}
+        />
+
+        <ToggleButton
+          name="drift"
+          hotkey="S"
+          active={values.drift}
+          title="The spectrum changes its own colors"
+          onClick={() => onToggle("drift")}
+        />
+
+        <ToggleButton
+          name="sweep"
+          hotkey="D"
+          active={values.sweep}
+          title="Filter moves between left and right"
+          onClick={() => onToggle("sweep")}
+        />
+      </div>
+
+      <div className="automation-knobs">
+        <Knob
+          name="chance"
+          value={values.chance}
+          min={0}
+          max={1}
+          step={0.01}
+          initial={INITIAL_AUTOMATION.chance}
+          onChange={(value) => onChange("chance", value)}
+        />
+
+        <Knob
+          name="rate"
+          value={values.rate}
+          min={0}
+          max={RATES.length - 1}
+          step={1}
+          initial={INITIAL_AUTOMATION.rate}
+          format={(value) => `${RATES[value]} bar`}
+          onChange={(value) => onChange("rate", value)}
+        />
+      </div>
+    </section>
+  );
+}
+
+// ==============================
 // ЦВЕТОВОЙ СЕКВЕНСОР
 // ==============================
 
-function Spectrum({ selected, onSelect }) {
+function Spectrum({ selected, playing, onSelect }) {
   return (
     <section className="spectrum">
       <div
@@ -319,6 +513,21 @@ function Spectrum({ selected, onSelect }) {
         ))}
       </div>
 
+      {/* Какой цвет сейчас играет каждый голос */}
+
+      {playing.map((current, voice) => (
+        <div key={voice} className="playhead" aria-hidden="true">
+          {SPECTRUM.map((item, index) => (
+            <span
+              key={item.name}
+              style={{
+                backgroundColor: current === index ? item.color : "#262626",
+              }}
+            />
+          ))}
+        </div>
+      ))}
+
       <div className="spectrum-bracket" />
 
       <div
@@ -350,18 +559,24 @@ export default function App() {
   const [types, setTypes] = useState(["sine", "triangle"]);
 
   const [settings, setSettings] = useState([
-    { ...ZERO_SETTINGS },
-    { ...ZERO_SETTINGS },
+    { ...INITIAL_SETTINGS },
+    { ...INITIAL_SETTINGS },
   ]);
+
+  const [automation, setAutomation] = useState(INITIAL_AUTOMATION);
+  const [view, setView] = useState(SILENT_VIEW);
 
   const loopRef = useRef(null);
 
   const live = useRef({
     power: false,
     ease: false,
+    automation: INITIAL_AUTOMATION,
+    selected: [],
     notes: [],
     noteIndex: 0,
-    previousFrequency: null,
+    step: 0,
+    previous: [null, null],
     lastTime: 0,
     lastReleaseTime: 0,
   });
@@ -393,7 +608,7 @@ export default function App() {
       // Volume
 
       channel.gain.gain.rampTo(
-        0.08 + Math.pow(params.volume, 1.5) * 0.82,
+        Math.pow(params.volume, 1.5) * 0.9,
         0.05,
       );
 
@@ -410,6 +625,33 @@ export default function App() {
   useEffect(() => {
     live.current.ease = ease;
   }, [ease]);
+
+  // ==============================
+  // АВТОМАТИЗАЦИЯ
+  // ==============================
+
+  useEffect(() => {
+    live.current.automation = automation;
+  }, [automation]);
+
+  useEffect(() => {
+    if (automation.sweep) return;
+
+    // Возврат фильтра в открытое положение
+
+    CHANNELS.forEach((channel) => {
+      channel.sweep.frequency.cancelScheduledValues(Tone.now());
+      channel.sweep.frequency.rampTo(SWEEP_OPEN, 0.4);
+    });
+  }, [automation.sweep]);
+
+  function toggleAutomation(name) {
+    setAutomation((previous) => ({ ...previous, [name]: !previous[name] }));
+  }
+
+  function updateAutomation(name, value) {
+    setAutomation((previous) => ({ ...previous, [name]: value }));
+  }
 
   // ==============================
   // DISTORTION
@@ -438,12 +680,17 @@ export default function App() {
   // ==============================
 
   useEffect(() => {
+    // Drift уже обновил ноты точно в долю
+
+    if (live.current.selected === selected) return;
+
+    live.current.selected = selected;
     live.current.notes = createArpeggio(selected);
 
     live.current.noteIndex = 0;
 
     if (selected.length === 0) {
-      live.current.previousFrequency = null;
+      live.current.previous = [null, null];
     }
   }, [selected]);
 
@@ -460,8 +707,21 @@ export default function App() {
   }
 
   // ==============================
-  // КЛАВИАТУРА 1–7
+  // КЛАВИАТУРА: 1–7, Q W, A S D, ПРОБЕЛ
   // ==============================
+
+  const actions = useRef({});
+
+  useEffect(() => {
+    actions.current = {
+      ease: () => setEase((previous) => !previous),
+      distortion: () => setDistortion((previous) => !previous),
+      scatter: () => toggleAutomation("scatter"),
+      drift: () => toggleAutomation("drift"),
+      sweep: () => toggleAutomation("sweep"),
+      power: togglePower,
+    };
+  });
 
   useEffect(() => {
     function handleKeyboard(e) {
@@ -474,9 +734,22 @@ export default function App() {
       )
         return;
 
-      if (!/^[1-7]$/.test(e.key)) return;
+      const action = KEY_ACTIONS[e.code];
 
-      const index = Number(e.key) - 1;
+      if (action) {
+        // Пробел не должен нажимать кнопку в фокусе
+
+        e.preventDefault();
+        actions.current[action]();
+
+        return;
+      }
+
+      const digit = /^(?:Digit|Numpad)([1-7])$/.exec(e.code);
+
+      if (!digit) return;
+
+      const index = Number(digit[1]) - 1;
 
       setSelected((previous) =>
         previous.includes(index)
@@ -526,6 +799,9 @@ export default function App() {
     loopRef.current = null;
 
     Tone.getTransport().stop();
+    Tone.getDraw().cancel(0);
+
+    setView(SILENT_VIEW);
 
     const stopTime = Math.max(Tone.now(), live.current.lastReleaseTime + 0.001);
 
@@ -533,7 +809,7 @@ export default function App() {
       synth.triggerRelease(stopTime);
     });
 
-    live.current.previousFrequency = null;
+    live.current.previous = [null, null];
   }
 
   // ==============================
@@ -574,11 +850,12 @@ export default function App() {
 
       live.current.power = true;
       live.current.noteIndex = 0;
-      live.current.previousFrequency = null;
+      live.current.step = 0;
+      live.current.previous = [null, null];
       live.current.lastTime = 0;
 
       // ==============================
-      // ЦИКЛ АРПЕДЖИО DM7
+      // ЦИКЛ АРПЕДЖИО Dm7
       // ==============================
 
       loopRef.current = new Tone.Loop(
@@ -587,21 +864,59 @@ export default function App() {
 
           if (!current.power) return;
 
+          const auto = current.automation;
+          const bars = RATES[auto.rate];
+          const step = current.step++;
+
+          const interval = Tone.Time(NOTE_INTERVAL).toSeconds();
+
+          // Drift: спектр меняет цвет на границе периода
+
+          if (
+            auto.drift &&
+            step % (bars * STEPS_PER_BAR) === 0 &&
+            (step > 0 || current.selected.length === 0)
+          ) {
+            const next = driftColors(current.selected);
+
+            current.selected = next;
+            current.notes = createArpeggio(next);
+            current.noteIndex = 0;
+
+            setSelected(next);
+          }
+
+          // Sweep: фильтры голосов движутся навстречу
+
+          const sweep = CHANNELS.map((channel, voice) => {
+            if (!auto.sweep) return 1;
+
+            const position = sweepPosition(step, bars, voice);
+
+            channel.sweep.frequency.exponentialRampTo(
+              sweepFrequency(position),
+              interval,
+              time,
+            );
+
+            return position;
+          });
+
           // Если цвета не выбраны,
           // синтезатор молчит.
 
           if (current.notes.length === 0) {
+            Tone.getDraw().schedule(
+              () => setView({ playing: [null, null], sweep }),
+              time,
+            );
+
             return;
           }
 
-          const frequency =
-            current.notes[current.noteIndex % current.notes.length];
+          const base = current.notes[current.noteIndex % current.notes.length];
 
-          const velocity = VELOCITIES[current.noteIndex % VELOCITIES.length];
-
-          const previous = current.previousFrequency;
-
-          const interval = Tone.Time(NOTE_INTERVAL).toSeconds();
+          const accent = VELOCITIES[current.noteIndex % VELOCITIES.length];
 
           // Небольшой зазор между нотами
           // для корректной повторной атаки.
@@ -610,7 +925,18 @@ export default function App() {
             ? interval * 0.95
             : Math.min(Tone.Time(NOTE_DURATION).toSeconds(), interval * 0.9);
 
-          CHANNELS.forEach(({ synth }) => {
+          const playing = CHANNELS.map(({ synth }, voice) => {
+            // Scatter: свой случайный выбор у каждого голоса
+
+            const note = auto.scatter
+              ? scatterStep(base, current.selected, auto.chance)
+              : { index: base, octave: 1, velocity: 1 };
+
+            if (note === null) return null;
+
+            const frequency = SPECTRUM[note.index].frequency * note.octave;
+            const previous = current.previous[voice];
+
             synth.frequency.cancelScheduledValues(time);
 
             // Повторная атака каждой ноты
@@ -619,7 +945,7 @@ export default function App() {
               current.ease && previous !== null ? previous : frequency,
               duration,
               time,
-              velocity,
+              accent * note.velocity,
             );
 
             // Мягкий переход частоты
@@ -635,9 +961,13 @@ export default function App() {
             } else {
               synth.frequency.setValueAtTime(frequency, time);
             }
+
+            current.previous[voice] = frequency;
+
+            return note.index;
           });
 
-          current.previousFrequency = frequency;
+          Tone.getDraw().schedule(() => setView({ playing, sweep }), time);
 
           current.lastTime = time;
           current.lastReleaseTime = time + duration;
@@ -728,32 +1058,56 @@ export default function App() {
             />
           </div>
 
+          {/* Осциллографы */}
+
+          <div className="scopes">
+            {CHANNELS.map((channel, i) => (
+              <Scope
+                key={i}
+                channel={channel}
+                colorIndex={view.playing[i]}
+                volume={settings[i].volume}
+                sweep={view.sweep[i]}
+              />
+            ))}
+          </div>
+
           {/* Эффекты */}
 
           <div className="bottom-controls">
-            <button
-              className={`control-button ${ease ? "selected" : ""}`}
-              aria-pressed={ease}
+            <ToggleButton
+              name="ease"
+              hotkey="Q"
+              active={ease}
               onClick={() => setEase((prev) => !prev)}
-            >
-              ease
-            </button>
+            />
 
-            <button
-              className={`control-button ${distortion ? "selected" : ""}`}
-              aria-pressed={distortion}
+            <ToggleButton
+              name="distortion"
+              hotkey="W"
+              active={distortion}
               onClick={() => setDistortion((prev) => !prev)}
-            >
-              distortion
-            </button>
+            />
           </div>
         </section>
+
+        {/* Автоматизация и рандом */}
+
+        <AutomationPanel
+          values={automation}
+          onToggle={toggleAutomation}
+          onChange={updateAutomation}
+        />
       </div>
 
       {/* Спектр и питание */}
 
       <div className="lower-panel">
-        <Spectrum selected={selected} onSelect={toggleColor} />
+        <Spectrum
+          selected={selected}
+          playing={view.playing}
+          onSelect={toggleColor}
+        />
 
         <div className="power-panel">
           <button

@@ -580,3 +580,133 @@ button:disabled {
   opacity: 1;
   border: none;
 }
+
+/* ==============================
+   ПОДПИСИ И КЛАВИШИ
+   ============================== */
+
+.knob-label {
+  margin-top: 4px;
+
+  font-size: 13px;
+  color: #999999;
+
+  user-select: none;
+}
+
+.control-button {
+  position: relative;
+}
+
+.hotkey {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+
+  font-size: 11px;
+  line-height: 1;
+  color: #8a8a8a;
+}
+
+/* ==============================
+   ОСЦИЛЛОГРАФЫ
+   ============================== */
+
+.scopes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+
+  margin-top: 24px;
+}
+
+.scope {
+  min-width: 0;
+}
+
+.scope-canvas {
+  display: block;
+  width: 100%;
+  height: 72px;
+}
+
+.scope-sweep {
+  height: 3px;
+  margin-top: 8px;
+  background: #404040;
+}
+
+.scope-sweep div {
+  height: 100%;
+  background: #ffffff;
+
+  transform-origin: left;
+  transition: transform 140ms linear;
+}
+
+.scope + .scope .scope-sweep div {
+  transform-origin: right;
+}
+
+/* ==============================
+   ПАНЕЛЬ АВТОМАТИЗАЦИИ
+   ============================== */
+
+.automation-panel {
+  grid-column: 1 / -1;
+
+  display: grid;
+  grid-template-columns: 22.5fr 53fr 22.5fr;
+  align-items: center;
+  gap: 20px;
+
+  padding: 14px 20px 14px 12px;
+
+  border: 3px solid #404040;
+}
+
+.automation-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.automation-knobs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* ==============================
+   УКАЗАТЕЛЬ ТЕКУЩЕЙ НОТЫ
+   ============================== */
+
+.playhead {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+
+  margin-top: 6px;
+}
+
+.playhead span {
+  height: 4px;
+}
+
+@media (max-width: 1100px) {
+  .scopes {
+    gap: 16px;
+  }
+}
+
+@media (max-width: 760px) {
+  .automation-panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .playhead {
+    gap: 4px;
+  }
+}

@@ -58,6 +58,18 @@ export function createSynthesizer(pan = 0) {
   });
 
   // ==============================
+  // ФИЛЬТР АВТОМАТИЗАЦИИ (SWEEP)
+  // Открыт полностью, пока sweep выключен
+  // ==============================
+
+  const sweep = new Tone.Filter({
+    type: "lowpass",
+    frequency: 20000,
+    Q: 0.8,
+    rolloff: -12,
+  });
+
+  // ==============================
   // КОМПЕНСАЦИЯ ГРОМКОСТИ
   // ==============================
 
@@ -97,6 +109,12 @@ export function createSynthesizer(pan = 0) {
 
   const panner = new Tone.Panner(pan);
 
+  // Анализатор для экрана осциллографа
+
+  const waveform = new Tone.Waveform(512);
+
+  limiter.connect(waveform);
+
   // ==============================
   // ЗВУКОВАЯ ЦЕПОЧКА
   // ==============================
@@ -106,6 +124,7 @@ export function createSynthesizer(pan = 0) {
     drive,
     distortion,
     lowpass,
+    sweep,
     compensation,
     delay,
     reverb,
@@ -120,6 +139,8 @@ export function createSynthesizer(pan = 0) {
     panner,
     highpass,
     lowpass,
+    sweep,
+    waveform,
     drive,
     distortion,
     compensation,
