@@ -422,15 +422,7 @@ function Spectrum({ selected, onSelect }) {
             className={`color-button ${
               selected.includes(index) ? "active-color" : ""
             }`}
-            style={{
-              "--spectrum-color": item.color,
-
-              backgroundColor: item.color,
-
-              border: "none",
-
-              opacity: selected.includes(index) ? 1 : 0.15,
-            }}
+            style={{ "--spectrum-color": item.color }}
             aria-pressed={selected.includes(index)}
             aria-label={`${item.name}, ${item.note}`}
             title={
