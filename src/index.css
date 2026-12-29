@@ -78,8 +78,8 @@ button:disabled {
 
 .selected,
 .selected:hover {
-  color: #ffffff;
-  background: #080808;
+  color: #080808;
+  background: rgb(0 0 0 / 18%);
 }
 
 /* ==============================
@@ -254,14 +254,14 @@ button:disabled {
   gap: 6px;
 }
 
-/* Цвета как у остальных кнопок: выключена — светло-серая, включена — чёрная */
+/* Цвета как у остальных кнопок: выключена — 5%, включена — 18% */
 
 .spectrum-key {
   height: 47px;
 }
 
 .spectrum-key[aria-pressed="true"] {
-  background: #080808;
+  background: rgb(0 0 0 / 18%);
 }
 
 .power-button {
@@ -273,16 +273,6 @@ button:disabled {
 
 .power-button:hover {
   background: rgb(0 0 0 / 14%);
-}
-
-.power-button.powered,
-.power-button.powered:hover {
-  color: #ffffff;
-  background: #080808;
-}
-
-.selected .hotkey {
-  color: #9a9a9a;
 }
 
 /* ==============================
