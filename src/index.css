@@ -79,9 +79,13 @@ button:disabled {
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
   font-size: 16px;
   font-weight: 500;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 
 .synth-frame {
@@ -281,115 +285,6 @@ button:disabled {
 }
 
 /* ==============================
-   НИЖНЯЯ ПАНЕЛЬ
-   ============================== */
-
-.lower-panel {
-  display: grid;
-
-  grid-template-columns:
-    minmax(0, 73.4fr)
-    minmax(0, 26.6fr);
-
-  margin-top: 23px;
-}
-
-/* ==============================
-   ЦВЕТОВОЙ СПЕКТР
-   ============================== */
-
-.spectrum {
-  width: 100%;
-  min-width: 0;
-}
-
-.spectrum-colors {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 8px;
-}
-
-.color-button {
-  width: 100%;
-  height: 42px;
-
-  border: none;
-
-  background: var(--spectrum-color);
-
-  opacity: 0.15;
-}
-
-.color-button:hover {
-  opacity: 0.6;
-}
-
-.color-button.active-color {
-  opacity: 1;
-}
-
-.spectrum-bracket {
-  height: 40px;
-  margin-top: 23px;
-
-  border-left: 3px solid white;
-  border-right: 3px solid white;
-  border-bottom: 3px solid white;
-}
-
-.spectrum-title {
-  margin-top: 24px;
-
-  text-align: center;
-  font-size: 16px;
-
-  color: #777777;
-}
-
-/* ==============================
-   КНОПКА ПИТАНИЯ
-   ============================== */
-
-.power-panel {
-  display: flex;
-
-  align-items: flex-start;
-  justify-content: flex-end;
-
-  /* Низ кнопки совпадает с низом скобки спектра */
-
-  padding-top: 59px;
-  padding-left: 20px;
-}
-
-.power-button {
-  width: 225px;
-  max-width: 100%;
-
-  height: 47px;
-
-  color: #ffffff;
-  background: transparent;
-
-  border: 1px solid #ffffff;
-}
-
-.power-button.powered {
-  color: #ffffff;
-  background: transparent;
-
-  border-color: #ffffff;
-}
-
-.power-button:hover {
-  border-color: #888888;
-}
-
-.power-button.powered:hover {
-  border-color: #ffffff;
-}
-
-/* ==============================
    СООБЩЕНИЯ ОБ ОШИБКАХ
    ============================== */
 
@@ -426,19 +321,6 @@ button:disabled {
     grid-column: 1 / -1;
     min-height: 260px;
   }
-
-  .lower-panel {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-
-  .power-panel {
-    padding: 0;
-  }
-
-  .power-button {
-    width: 100%;
-  }
 }
 
 @media (max-width: 420px) {
@@ -446,141 +328,6 @@ button:disabled {
     grid-template-columns: 1fr;
     gap: 24px;
   }
-
-  .spectrum-colors {
-    gap: 4px;
-  }
-}
-
-/* Семь цветовых клавиш */
-
-.spectrum-colors {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-}
-
-/* Выбранная нота */
-
-.color-button {
-  opacity: 0.25;
-  border: 1px solid transparent;
-
-  transition:
-    opacity 150ms,
-    border-color 150ms;
-}
-
-.color-button:hover {
-  opacity: 0.75;
-}
-
-.color-button.active-color {
-  opacity: 1;
-  border-color: #ffffff;
-}
-
-.color-button:active {
-  filter: brightness(1.4);
-}
-
-/* Возврат к арпеджио */
-
-.spectrum-mode {
-  display: block;
-  width: 100%;
-  padding: 0;
-
-  border: none;
-  background: transparent;
-
-  color: #777777;
-  text-align: center;
-
-  font-size: 16px;
-  font-weight: 500;
-}
-
-.spectrum-mode:hover {
-  color: #ffffff;
-}
-
-.spectrum-mode[aria-pressed="true"] {
-  color: #ffffff;
-}
-
-/* ==============================
-   ЦВЕТОВОЙ СЕКВЕНСОР
-   ============================== */
-
-.spectrum-colors {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.color-button {
-  width: 100%;
-  height: 42px;
-
-  background: var(--spectrum-color);
-
-  border: none;
-  box-shadow: none;
-
-  opacity: 0.15;
-
-  transition:
-    opacity 200ms,
-    filter 200ms;
-}
-
-.color-button:hover {
-  opacity: 0.5;
-  border: none;
-}
-
-.color-button.active-color,
-.color-button.active-color:hover {
-  opacity: 1;
-  border: none;
-  box-shadow: none;
-}
-
-.color-button:active {
-  filter: brightness(1.3);
-}
-
-.color-button:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px #ffffff;
-}
-
-/* Обычная текстовая подпись */
-
-.spectrum-title {
-  margin-top: 24px;
-
-  font-family: "Inter", sans-serif;
-  font-weight: 500;
-  font-size: 16px;
-
-  text-align: center;
-  color: #777777;
-
-  border: none;
-  background: transparent;
-
-  cursor: default;
-  user-select: none;
-}
-
-.color-button {
-  transition: opacity 200ms ease-in-out;
-}
-
-.full-spectrum .color-button {
-  background-color: #ffffff;
-  opacity: 1;
-  border: none;
 }
 
 /* ==============================
@@ -625,6 +372,60 @@ button:disabled {
 .display canvas {
   display: block;
   width: 100%;
+}
+
+/* ==============================
+   ПИТАНИЕ
+   ============================== */
+
+.power-button {
+  width: 225px;
+  max-width: 60%;
+  height: 47px;
+
+  border-color: #ffffff;
+}
+
+/* ==============================
+   ЦВЕТОВОЙ СЕКВЕНСОР
+   Контур — цвет доступен, заливка — цвет звучит
+   ============================== */
+
+.spectrum {
+  grid-column: 1 / -1;
+
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+
+  padding: var(--cell-pad);
+
+  border: var(--line) solid #404040;
+}
+
+.color-button {
+  position: relative;
+  height: 47px;
+
+  border-color: color-mix(in srgb, var(--spectrum-color) 60%, #121212);
+
+  transition:
+    background-color 200ms ease-in-out,
+    border-color 200ms ease-in-out;
+}
+
+.color-button:hover {
+  border-color: var(--spectrum-color);
+  background: color-mix(in srgb, var(--spectrum-color) 18%, transparent);
+}
+
+.color-button.active-color {
+  border-color: var(--spectrum-color);
+  background: var(--spectrum-color);
+}
+
+.color-button.active-color .hotkey {
+  color: #121212;
 }
 
 /* ==============================
