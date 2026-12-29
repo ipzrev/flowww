@@ -2,7 +2,7 @@
 // АВТОМАТИЗАЦИЯ И РАНДОМ
 // ==============================
 
-export const COLOR_COUNT = 6;
+export const COLOR_COUNT = 7;
 export const STEPS_PER_BAR = 16;
 
 // Период автоматизации в тактах
