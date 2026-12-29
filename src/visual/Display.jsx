@@ -1,6 +1,12 @@
 import { useEffect, useRef } from "react";
 
-import { BLOBS, COLUMNS, FRAGMENT, VERTEX } from "./spectrumShader.js";
+import {
+  CELLS,
+  CELLS_PER_COLUMN,
+  COLUMNS,
+  FRAGMENT,
+  VERTEX,
+} from "./spectrumShader.js";
 
 // ==============================
 // WEBGL
@@ -66,7 +72,7 @@ function readLevel(channel, volume) {
 
 // ==============================
 // ЭКРАН
-// Семь цветов в ряд, у каждого голоса своя бегущая капля
+// Полоса капсул: у каждого голоса свои чернила
 // ==============================
 
 export default function Display({ channels, colors, ...state }) {
@@ -104,19 +110,17 @@ export default function Display({ channels, colors, ...state }) {
     const time = uniform("uTime");
     const rings = uniform("uRings");
     const open = uniform("uOpen");
-    const blobs = uniform("uBlobs");
+    const cells = uniform("uCells");
 
     gl.uniform3fv(uniform("uColors"), colors.flatMap(hexToRgb));
 
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const data = new Float32Array(BLOBS * 3);
+    const data = new Float32Array(CELLS * 3);
     const sweep = [1, 1];
     const levels = [0, 0];
 
-    // Радиус каждого круга и позиция каждой капли
-
-    const circles = colors.map(() => ({ position: 0, velocity: 0 }));
+    // Где сейчас течёт каждый голос
 
     const runners = channels.map(() => ({
       position: (COLUMNS - 1) / 2,
@@ -139,7 +143,6 @@ export default function Display({ channels, colors, ...state }) {
 
       channels.forEach((channel, voice) => {
         const playing = view.playing[voice];
-        const at = (COLUMNS + voice) * 3;
 
         levels[voice] = approach(
           levels[voice],
@@ -150,50 +153,42 @@ export default function Display({ channels, colors, ...state }) {
 
         sweep[voice] = approach(sweep[voice], view.sweep[voice], 0.15, delta);
 
-        // Капля голоса перетекает от ноты к ноте
+        // Чернила голоса перетекают от ноты к ноте
 
         if (playing !== null) {
           glide(runners[voice], playing, ease ? 0.3 : 0.18, delta);
         }
 
-        data[at] = runners[voice].position;
+        // Капсулы быстро впитывают цвет и медленно бледнеют
 
-        data[at + 1] = approach(
-          data[at + 1],
-          playing === null ? 0 : 0.25 + levels[voice] * 0.14,
+        const position = runners[voice].position;
+        const strength = playing === null ? 0 : 0.45 + levels[voice] * 0.55;
+
+        for (let i = 0; i < CELLS; i++) {
+          const offset = (i + 0.5) / CELLS_PER_COLUMN - 0.5 - position;
+          const ink = strength * Math.exp(-offset * offset * 7);
+          const at = i * 3 + 1 + voice;
+
+          data[at] = approach(
+            data[at],
+            ink,
+            ink > data[at] ? 0.09 : 0.5,
+            delta,
+          );
+        }
+      });
+
+      for (let i = 0; i < CELLS; i++) {
+        const active = selected.includes(Math.floor(i / CELLS_PER_COLUMN));
+        const ink = Math.max(data[i * 3 + 1], data[i * 3 + 2]);
+
+        data[i * 3] = approach(
+          data[i * 3],
+          Math.max(active ? 1 : 0.2, Math.min(1, ink * 1.5)),
           0.25,
           delta,
         );
-
-        data[at + 2] = 1;
-      });
-
-      circles.forEach((circle, column) => {
-        const at = column * 3;
-        const active = selected.includes(column);
-
-        // Круг растёт от каждого голоса, который на нём стоит
-
-        const energy = view.playing.reduce(
-          (sum, playing, voice) =>
-            playing === column ? sum + 0.05 + levels[voice] * 0.09 : sum,
-          0,
-        );
-
-        glide(circle, (active ? 0.33 : 0.16) + energy, 0.26, delta);
-
-        const breath = 1 + 0.03 * Math.sin(seconds * 1.1 + column * 0.9);
-
-        data[at] = column;
-        data[at + 1] = Math.max(0, circle.position) * breath;
-
-        data[at + 2] = approach(
-          data[at + 2],
-          active || energy > 0 ? 1 : 0.16,
-          0.25,
-          delta,
-        );
-      });
+      }
 
       distortion = approach(
         distortion,
@@ -216,7 +211,7 @@ export default function Display({ channels, colors, ...state }) {
       gl.uniform1f(time, seconds);
       gl.uniform1f(rings, distortion);
       gl.uniform2f(open, sweep[0], sweep[1]);
-      gl.uniform3fv(blobs, data);
+      gl.uniform3fv(cells, data);
 
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
