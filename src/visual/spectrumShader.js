@@ -1,10 +1,10 @@
 // ==============================
 // ШЕЙДЕР ЭКРАНА
-// 7 цветов × 2 голоса + 2 бегущие капли
+// 7 цветов в ряд + бегущая капля каждого голоса
 // ==============================
 
 export const COLUMNS = 7;
-export const BLOBS = COLUMNS * 2 + 2;
+export const BLOBS = COLUMNS + 2;
 
 export const VERTEX = `
 attribute vec2 position;
@@ -19,30 +19,22 @@ precision highp float;
 
 uniform vec2 uSize;
 uniform float uTime;
-uniform float uWarp;
+uniform float uRings;
 uniform vec2 uOpen;
 uniform vec3 uColors[${COLUMNS}];
 
-// x, y, радиус, яркость
+// Позиция в ряду, радиус, яркость
 
-uniform vec4 uBlobs[${BLOBS}];
+uniform vec3 uBlobs[${BLOBS}];
+
+// Мягкость слияния: меньше — шире перемычки
+
+const float SOFTNESS = 1.35;
 
 float hash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * 0.1031);
   q += dot(q, q.yzx + 33.33);
   return fract((q.x + q.y) * q.z);
-}
-
-float noise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-
-  return mix(
-    mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
-    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
-    f.y
-  );
 }
 
 // Спектр замкнут в кольцо: за фиолетовым снова красный
@@ -62,87 +54,85 @@ vec3 spectrum(float x) {
 }
 
 void main() {
-  float unit = min(uSize.x / ${COLUMNS}.0, uSize.y / 2.0);
-  vec2 cell = vec2(uSize.x / ${COLUMNS}.0, uSize.y / 2.0) / unit;
-  vec2 p = gl_FragCoord.xy / unit;
+  // Шаг между кругами с запасом по краям
 
-  // Живое колебание, distortion рвёт форму
+  float unit = min(uSize.x / (${COLUMNS}.0 + 0.6), uSize.y / 1.5);
+  float gap = uSize.x / (${COLUMNS}.0 + 0.6) / unit;
 
-  vec2 flow = vec2(
-    noise(p * 1.3 + vec2(0.0, uTime * 0.25)),
-    noise(p * 1.3 + vec2(7.0, -uTime * 0.25))
-  ) - 0.5;
-
-  vec2 tear = vec2(
-    noise(vec2(p.y * 15.0, uTime * 3.0)),
-    noise(vec2(p.x * 5.0, uTime * 2.0 + 9.0))
-  ) - 0.5;
-
-  p += flow * (0.16 + uWarp * 0.12) + tear * vec2(0.46, 0.05) * uWarp;
-
-  // Метаболлы
+  vec2 p = (gl_FragCoord.xy - uSize * 0.5) / unit;
 
   float field = 0.0;
   float total = 0.0;
   float hue = 0.0;
   float light = 0.0;
 
+  float glow = 0.0;
+  float glowHue = 0.0;
+
   for (int i = 0; i < ${BLOBS}; i++) {
-    vec4 blob = uBlobs[i];
-    vec2 d = p - blob.xy * cell;
+    vec3 blob = uBlobs[i];
 
-    float f = blob.z * blob.z / (dot(d, d) + 0.0004);
-    f *= sqrt(f);
+    vec2 d = p - vec2((blob.x - ${(COLUMNS - 1) / 2}.0) * gap, 0.0);
 
-    // Тусклые капли не перекрывают яркие
+    float ratio = dot(d, d) / (blob.y * blob.y + 0.00001);
 
-    float w = min(f, 3.0) * (0.002 + blob.w * blob.w);
+    // Одиночный круг ровный, соседние плавно стекаются
+
+    float f = exp(SOFTNESS * (1.0 - ratio)) * smoothstep(0.0, 0.1, blob.y);
+    float w = f * (0.002 + blob.z * blob.z) + 0.0000001;
 
     field += f;
     total += w;
-    hue += w * (blob.x - 0.5);
-    light += w * blob.w;
+    hue += w * blob.x;
+    light += w * blob.z;
+
+    float g = blob.z * blob.z / (1.0 + ratio * 0.7);
+    g *= g;
+
+    glow += g;
+    glowHue += g * blob.x;
   }
 
   hue /= total;
   light /= total;
+  glowHue /= glow + 0.00001;
 
-  // Закрытый фильтр sweep расфокусирует свой ряд
+  // Sweep: левый край следует за wave-1, правый за wave-2
 
   float open = mix(
-    uOpen.y,
     uOpen.x,
-    smoothstep(0.7, 1.3, p.y / cell.y)
+    uOpen.y,
+    smoothstep(0.2, 0.8, gl_FragCoord.x / uSize.x)
   );
 
   float body = smoothstep(
-    mix(0.02, 0.93, open),
-    mix(6.0, 1.05, open),
+    mix(0.03, 0.93, open),
+    mix(3.2, 1.08, open),
     field
   );
 
-  // От ореола к ядру цвет проходит по спектру
+  // От края к центру цвет проходит по спектру
 
-  float depth = log(max(field, 0.001));
-  float shift = -2.6 * exp(-max(depth, 0.0) * mix(0.8, 1.7, open));
+  float depth = max(log(max(field, 0.001)), 0.0);
+  float shift = -2.4 * exp(-depth * 1.9);
+
+  // Distortion: концентрические кольца, форма остаётся круглой
+
+  shift += uRings * 1.3 * sin(depth * 9.0 - uTime * 4.0);
 
   vec3 inside = spectrum(hue + shift);
-  inside += 0.22 * smoothstep(1.2, 4.0, depth) * light;
-
-  vec3 halo = spectrum(hue - 1.0);
-  float glow = pow(clamp(field, 0.0, 1.0), 0.75) * 0.5;
+  inside += 0.2 * smoothstep(0.5, 2.0, depth) * light;
 
   vec3 background = vec3(0.071);
-  vec3 color = background + halo * glow * light * light;
+
+  vec3 color = background
+    + spectrum(glowHue - 0.8) * min(glow, 1.0) * mix(0.3, 0.2, open);
 
   color = mix(color, mix(background, inside, light), body);
 
-  // Плёночное зерно
+  // Незаметный дизеринг, чтобы градиент не шёл ступенями
 
-  float grain = hash(gl_FragCoord.xy + floor(uTime * 14.0) * 17.0) - 0.5;
-  float brightness = dot(color, vec3(0.3, 0.5, 0.2));
-
-  color += grain * (0.05 + 0.3 * sqrt(brightness) + 0.1 * uWarp);
+  color += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
 
   gl_FragColor = vec4(color, 1.0);
 }

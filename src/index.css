@@ -725,6 +725,10 @@ button:disabled {
 }
 
 @media (max-width: 420px) {
+  .display {
+    height: 120px;
+  }
+
   .automation-main {
     grid-template-columns: 1fr;
     gap: 14px;

@@ -41,6 +41,18 @@ function approach(from, to, seconds, delta) {
   return to + (from - to) * Math.exp(-delta / seconds);
 }
 
+// Движение с инерцией: разгон и торможение без рывков
+
+function glide(body, target, seconds, delta) {
+  const omega = 2 / seconds;
+  const decay = Math.exp(-omega * delta);
+  const offset = body.position - target;
+  const drift = (body.velocity + omega * offset) * delta;
+
+  body.velocity = (body.velocity - omega * drift) * decay;
+  body.position = target + (offset + drift) * decay;
+}
+
 // Громкость голоса от 0 до 1
 
 function readLevel(channel, volume) {
@@ -54,7 +66,7 @@ function readLevel(channel, volume) {
 
 // ==============================
 // ЭКРАН
-// Верхний ряд — wave-1, нижний — wave-2
+// Семь цветов в ряд, у каждого голоса своя бегущая капля
 // ==============================
 
 export default function Display({ channels, colors, ...state }) {
@@ -90,7 +102,7 @@ export default function Display({ channels, colors, ...state }) {
 
     const size = uniform("uSize");
     const time = uniform("uTime");
-    const warp = uniform("uWarp");
+    const rings = uniform("uRings");
     const open = uniform("uOpen");
     const blobs = uniform("uBlobs");
 
@@ -98,21 +110,22 @@ export default function Display({ channels, colors, ...state }) {
 
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const data = new Float32Array(BLOBS * 4);
+    const data = new Float32Array(BLOBS * 3);
     const sweep = [1, 1];
+    const levels = [0, 0];
+
+    // Радиус каждого круга и позиция каждой капли
+
+    const circles = colors.map(() => ({ position: 0, velocity: 0 }));
+
+    const runners = channels.map(() => ({
+      position: (COLUMNS - 1) / 2,
+      velocity: 0,
+    }));
 
     let distortion = 0;
     let previous = performance.now();
     let frame;
-
-    // Неподвижные капли: по одной на цвет в каждом ряду
-
-    for (let i = 0; i < BLOBS; i++) {
-      const row = i < COLUMNS * 2 ? Math.floor(i / COLUMNS) : i - COLUMNS * 2;
-
-      data[i * 4] = i < COLUMNS * 2 ? (i % COLUMNS) + 0.5 : COLUMNS / 2;
-      data[i * 4 + 1] = 1.5 - row;
-    }
 
     function draw(now) {
       frame = requestAnimationFrame(draw);
@@ -122,66 +135,74 @@ export default function Display({ channels, colors, ...state }) {
 
       previous = now;
 
-      channels.forEach((channel, row) => {
-        const playing = view.playing[row];
-        const level = readLevel(channel, volumes[row]);
+      const seconds = calm ? 0 : (now / 1000) % 1000;
 
-        for (let column = 0; column < COLUMNS; column++) {
-          const at = (row * COLUMNS + column) * 4;
-          const active = selected.includes(column);
-          const current = playing === column;
+      channels.forEach((channel, voice) => {
+        const playing = view.playing[voice];
+        const at = (COLUMNS + voice) * 3;
 
-          const radius = current
-            ? 0.34 + level * 0.3
-            : active
-              ? 0.25 + level * 0.06
-              : 0.15;
-
-          const light = current || active ? 1 : 0.16;
-
-          data[at + 2] = approach(
-            data[at + 2],
-            radius,
-            current ? 0.03 : 0.16,
-            delta,
-          );
-
-          data[at + 3] = approach(data[at + 3], light, 0.12, delta);
-        }
-
-        // Бегущая капля переходит от ноты к ноте
-
-        const runner = (COLUMNS * 2 + row) * 4;
-
-        if (playing !== null) {
-          data[runner] = approach(
-            data[runner],
-            playing + 0.5,
-            ease ? 0.09 : 0.04,
-            delta,
-          );
-        }
-
-        data[runner + 2] = approach(
-          data[runner + 2],
-          playing === null ? 0 : 0.2 + level * 0.22,
-          0.08,
+        levels[voice] = approach(
+          levels[voice],
+          readLevel(channel, volumes[voice]),
+          0.12,
           delta,
         );
 
-        data[runner + 3] = 1;
+        sweep[voice] = approach(sweep[voice], view.sweep[voice], 0.15, delta);
 
-        sweep[row] = approach(sweep[row], view.sweep[row], 0.12, delta);
+        // Капля голоса перетекает от ноты к ноте
+
+        if (playing !== null) {
+          glide(runners[voice], playing, ease ? 0.3 : 0.18, delta);
+        }
+
+        data[at] = runners[voice].position;
+
+        data[at + 1] = approach(
+          data[at + 1],
+          playing === null ? 0 : 0.25 + levels[voice] * 0.14,
+          0.25,
+          delta,
+        );
+
+        data[at + 2] = 1;
+      });
+
+      circles.forEach((circle, column) => {
+        const at = column * 3;
+        const active = selected.includes(column);
+
+        // Круг растёт от каждого голоса, который на нём стоит
+
+        const energy = view.playing.reduce(
+          (sum, playing, voice) =>
+            playing === column ? sum + 0.05 + levels[voice] * 0.09 : sum,
+          0,
+        );
+
+        glide(circle, (active ? 0.33 : 0.16) + energy, 0.26, delta);
+
+        const breath = 1 + 0.03 * Math.sin(seconds * 1.1 + column * 0.9);
+
+        data[at] = column;
+        data[at + 1] = Math.max(0, circle.position) * breath;
+
+        data[at + 2] = approach(
+          data[at + 2],
+          active || energy > 0 ? 1 : 0.16,
+          0.25,
+          delta,
+        );
       });
 
       distortion = approach(
         distortion,
         live.current.distortion ? 1 : 0,
-        0.15,
+        0.3,
         delta,
       );
 
-      const ratio = Math.min(1.5, window.devicePixelRatio || 1);
+      const ratio = Math.min(2, window.devicePixelRatio || 1);
       const width = Math.round(canvas.clientWidth * ratio);
       const height = Math.round(canvas.clientHeight * ratio);
 
@@ -192,10 +213,10 @@ export default function Display({ channels, colors, ...state }) {
       }
 
       gl.uniform2f(size, width, height);
-      gl.uniform1f(time, calm ? 0 : (now / 1000) % 1000);
-      gl.uniform1f(warp, distortion);
+      gl.uniform1f(time, seconds);
+      gl.uniform1f(rings, distortion);
       gl.uniform2f(open, sweep[0], sweep[1]);
-      gl.uniform4fv(blobs, data);
+      gl.uniform3fv(blobs, data);
 
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
