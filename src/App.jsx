@@ -129,9 +129,7 @@ const KEY_ACTIONS = {
 // ==============================
 
 function createArpeggio(selected) {
-  const ascending = selected
-    .slice()
-    .sort((a, b) => a - b);
+  const ascending = selected.slice().sort((a, b) => a - b);
 
   if (ascending.length <= 2) {
     return ascending;
@@ -171,6 +169,7 @@ function Knob({
   step,
   initial = 0,
   format = (v) => v.toFixed(2),
+  inline = false,
   onChange,
 }) {
   const drag = useRef(null);
@@ -225,7 +224,7 @@ function Knob({
   }
 
   return (
-    <div className="knob-container">
+    <div className={`knob-container ${inline ? "inline" : ""}`}>
       <div
         className="knob"
         role="slider"
@@ -416,9 +415,9 @@ function Scope({ channel, colorIndex, volume, sweep }) {
 function AutomationPanel({ values, onToggle, onChange }) {
   return (
     <section className="automation-panel">
-      <div className="automation-title">automation</div>
+      <div className="panel-title">automation</div>
 
-      <div className="automation-buttons">
+      <div className="automation-cell">
         <ToggleButton
           name="scatter"
           hotkey="A"
@@ -426,7 +425,9 @@ function AutomationPanel({ values, onToggle, onChange }) {
           title="Random notes, rests and octaves, separate for each wave"
           onClick={() => onToggle("scatter")}
         />
+      </div>
 
+      <div className="automation-cell">
         <ToggleButton
           name="drift"
           hotkey="S"
@@ -434,7 +435,9 @@ function AutomationPanel({ values, onToggle, onChange }) {
           title="The spectrum changes its own colors"
           onClick={() => onToggle("drift")}
         />
+      </div>
 
+      <div className="automation-main">
         <ToggleButton
           name="sweep"
           hotkey="D"
@@ -442,29 +445,31 @@ function AutomationPanel({ values, onToggle, onChange }) {
           title="Filter moves between left and right"
           onClick={() => onToggle("sweep")}
         />
-      </div>
 
-      <div className="automation-knobs">
-        <Knob
-          name="chance"
-          value={values.chance}
-          min={0}
-          max={1}
-          step={0.01}
-          initial={INITIAL_AUTOMATION.chance}
-          onChange={(value) => onChange("chance", value)}
-        />
+        <div className="knob-row">
+          <Knob
+            name="chance"
+            value={values.chance}
+            min={0}
+            max={1}
+            step={0.01}
+            initial={INITIAL_AUTOMATION.chance}
+            inline
+            onChange={(value) => onChange("chance", value)}
+          />
 
-        <Knob
-          name="rate"
-          value={values.rate}
-          min={0}
-          max={RATES.length - 1}
-          step={1}
-          initial={INITIAL_AUTOMATION.rate}
-          format={(value) => `${RATES[value]} bar`}
-          onChange={(value) => onChange("rate", value)}
-        />
+          <Knob
+            name="rate"
+            value={values.rate}
+            min={0}
+            max={RATES.length - 1}
+            step={1}
+            initial={INITIAL_AUTOMATION.rate}
+            format={(value) => `${RATES[value]} bar`}
+            inline
+            onChange={(value) => onChange("rate", value)}
+          />
+        </div>
       </div>
     </section>
   );
@@ -607,10 +612,7 @@ export default function App() {
 
       // Volume
 
-      channel.gain.gain.rampTo(
-        Math.pow(params.volume, 1.5) * 0.9,
-        0.05,
-      );
+      channel.gain.gain.rampTo(Math.pow(params.volume, 1.5) * 0.9, 0.05);
 
       // Стандартный Glide отключён
 
