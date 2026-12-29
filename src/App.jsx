@@ -31,17 +31,17 @@ const VELOCITIES = [0.85, 0.65, 0.75, 0.55, 0.9, 0.7, 0.6, 0.45];
 // ЦВЕТОВОЙ СПЕКТР — Dm7
 // ==============================
 
-// Отрезок спектра: зелёный → голубой → фиолетовый.
+// Отрезок спектра: зелёный → голубой.
 // Чем выше нота, тем короче волна света.
 
 const SPECTRUM = [
-  { color: "#00ff00", name: "Green", wavelength: 530, note: "D4" },
-  { color: "#00ff55", name: "Emerald", wavelength: 515, note: "F4" },
-  { color: "#00ffaa", name: "Mint", wavelength: 502, note: "A4" },
-  { color: "#00ffff", name: "Cyan", wavelength: 490, note: "C5" },
-  { color: "#30aaff", name: "Azure", wavelength: 470, note: "D5" },
-  { color: "#6055ff", name: "Indigo", wavelength: 445, note: "F5" },
-  { color: "#9000ff", name: "Violet", wavelength: 420, note: "A5" },
+  { color: "#00ff55", name: "Green", wavelength: 515, note: "D4" },
+  { color: "#00ff71", name: "Emerald", wavelength: 511, note: "F4" },
+  { color: "#00ff8e", name: "Jade", wavelength: 507, note: "A4" },
+  { color: "#00ffaa", name: "Mint", wavelength: 503, note: "C5" },
+  { color: "#00ffc6", name: "Turquoise", wavelength: 498, note: "D5" },
+  { color: "#00ffe3", name: "Aqua", wavelength: 494, note: "F5" },
+  { color: "#00ffff", name: "Cyan", wavelength: 490, note: "A5" },
 ].map((item) => {
   const frequency = Tone.Frequency(item.note).toFrequency();
 
@@ -133,15 +133,7 @@ function createEaseCurve(from, to) {
 // КРУГЛЫЙ РЕГУЛЯТОР
 // ==============================
 
-function Knob({
-  name,
-  value,
-  min,
-  max,
-  step,
-  initial = 0,
-  onChange,
-}) {
+function Knob({ name, value, min, max, step, initial = 0, onChange }) {
   const drag = useRef(null);
 
   const angle = -135 + ((value - min) / (max - min)) * 270;
@@ -894,10 +886,7 @@ export default function App() {
 
         {/* Автоматизация и рандом */}
 
-        <AutomationPanel
-          values={automation}
-          onToggle={toggleAutomation}
-        />
+        <AutomationPanel values={automation} onToggle={toggleAutomation} />
       </div>
 
       {/* Клавиши и питание */}
