@@ -12,7 +12,14 @@
   font-size: 16px;
 
   color: #ffffff;
-  background: #121212;
+  /* Светлый фон в крупную клетку, корпус остаётся тёмным */
+
+  --grid: #d6d6d6;
+
+  background:
+    linear-gradient(var(--grid) 1px, transparent 1px) 50% 50% / 120px 120px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 50% 50% / 120px 120px,
+    #f4f4f4;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -277,7 +284,7 @@ button:disabled {
    ============================== */
 
 .error {
-  color: #ff6666;
+  color: #c62828;
   margin-top: 20px;
 }
 
