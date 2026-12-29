@@ -37,6 +37,7 @@ body {
 
 button {
   font: inherit;
+  font-size: 14px;
 
   color: #9a9a9a;
   background: rgb(255 255 255 / 5%);
@@ -112,11 +113,13 @@ button:disabled {
 }
 
 .panel-title {
-  margin-bottom: 20px;
+  margin-bottom: 14px;
 
-  font-size: 16px;
-  line-height: 20px;
-  font-weight: 500;
+  /* Подписи тихие: белым остаётся только включённое */
+
+  font-size: 13px;
+  line-height: 16px;
+  color: #8a8a8a;
 }
 
 .wave-buttons {
@@ -189,9 +192,11 @@ button:disabled {
 }
 
 .knob-value {
-  margin-top: 12px;
+  margin-top: 10px;
 
-  font-size: 16px;
+  font-size: 13px;
+  line-height: 16px;
+  color: #8a8a8a;
   font-variant-numeric: tabular-nums;
 
   user-select: none;
