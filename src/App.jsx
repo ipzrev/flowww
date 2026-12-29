@@ -33,43 +33,43 @@ const VELOCITIES = [0.85, 0.65, 0.75, 0.55, 0.9, 0.7, 0.6, 0.45];
 
 const SPECTRUM = [
   {
-    color: "#ff2d2d",
+    color: "#ff1010",
     name: "Red",
     wavelength: 700,
     note: "D4",
   },
   {
-    color: "#ff5a36",
+    color: "#ff4050",
     name: "Scarlet",
     wavelength: 660,
     note: "F4",
   },
   {
-    color: "#ff9416",
+    color: "#ff781e",
     name: "Orange",
     wavelength: 610,
     note: "A4",
   },
   {
-    color: "#ffe01f",
+    color: "#ffff20",
     name: "Yellow",
     wavelength: 570,
     note: "C5",
   },
   {
-    color: "#3ddc68",
+    color: "#8bc34a",
     name: "Green",
     wavelength: 530,
     note: "D5",
   },
   {
-    color: "#2fd0f0",
+    color: "#65d9e8",
     name: "Cyan",
     wavelength: 490,
     note: "F5",
   },
   {
-    color: "#a45bff",
+    color: "#c046e8",
     name: "Violet",
     wavelength: 420,
     note: "A5",
@@ -409,27 +409,51 @@ function AutomationPanel({ values, onToggle, onChange }) {
 
 function Spectrum({ selected, onSelect }) {
   return (
-    <section className="spectrum" aria-label="spectre">
-      {SPECTRUM.map((item, index) => (
-        <button
-          key={item.name}
-          className={`color-button ${selected.includes(index) ? "active-color" : ""}`}
-          style={{ "--spectrum-color": item.color }}
-          aria-pressed={selected.includes(index)}
-          aria-label={`${item.name}, ${item.note}`}
-          title={
-            `${item.name} / ${item.note}\n` +
-            `Light: ${item.wavelength} nm\n` +
-            `Sound: ${item.frequency.toFixed(1)} Hz\n` +
-            `Sound wavelength: ${(item.soundWavelength * 100).toFixed(1)} cm`
-          }
-          onClick={() => onSelect(index)}
-        >
-          <span className="hotkey" aria-hidden="true">
-            {index + 1}
-          </span>
-        </button>
-      ))}
+    <section className="spectrum">
+      <div
+        className="spectrum-colors"
+        style={{
+          gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
+        }}
+      >
+        {SPECTRUM.map((item, index) => (
+          <button
+            key={item.name}
+            className={`color-button ${
+              selected.includes(index) ? "active-color" : ""
+            }`}
+            style={{
+              "--spectrum-color": item.color,
+
+              backgroundColor: item.color,
+
+              border: "none",
+
+              opacity: selected.includes(index) ? 1 : 0.15,
+            }}
+            aria-pressed={selected.includes(index)}
+            aria-label={`${item.name}, ${item.note}`}
+            title={
+              `${item.name} / ${item.note}\n` +
+              `Light: ${item.wavelength} nm\n` +
+              `Sound: ${item.frequency.toFixed(1)} Hz\n` +
+              `Sound wavelength: ${(item.soundWavelength * 100).toFixed(1)} cm`
+            }
+            onClick={() => onSelect(index)}
+          />
+        ))}
+      </div>
+
+      <div className="spectrum-bracket" />
+
+      <div
+        className="spectrum-title"
+        style={{
+          color: "#ffffff",
+        }}
+      >
+        SPECTRE
+      </div>
     </section>
   );
 }
@@ -896,18 +920,7 @@ export default function App() {
 
   return (
     <main className="chroma">
-      <header className="brand">
-        <span>CHROMA</span>
-
-        <button
-          className="power-button"
-          aria-pressed={power}
-          disabled={busy}
-          onClick={togglePower}
-        >
-          {busy ? "loading" : power ? "turn off" : "turn on"}
-        </button>
-      </header>
+      <header className="brand">CHROMA</header>
 
       <div className="synth-frame">
         {/* Левый осциллятор */}
@@ -970,10 +983,6 @@ export default function App() {
           distortion={distortion}
         />
 
-        {/* Цветовой секвенсор */}
-
-        <Spectrum selected={selected} onSelect={toggleColor} />
-
         {/* Автоматизация и рандом */}
 
         <AutomationPanel
@@ -981,6 +990,23 @@ export default function App() {
           onToggle={toggleAutomation}
           onChange={updateAutomation}
         />
+      </div>
+
+      {/* Спектр и питание */}
+
+      <div className="lower-panel">
+        <Spectrum selected={selected} onSelect={toggleColor} />
+
+        <div className="power-panel">
+          <button
+            className={`power-button ${power ? "powered" : ""}`}
+            aria-pressed={power}
+            disabled={busy}
+            onClick={togglePower}
+          >
+            {busy ? "loading" : power ? "turn off" : "turn on"}
+          </button>
+        </div>
       </div>
 
       {error && (
