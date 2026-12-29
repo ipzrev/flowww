@@ -39,17 +39,17 @@ const VELOCITIES = [0.85, 0.65, 0.75, 0.55, 0.9, 0.7, 0.6, 0.45];
 // ==============================
 
 // Звук как поток: он течёт сквозь буквы и меняет их форму.
-// Цвет один, голубой: меняется только движение.
+// Цвет один, синий: меняется только движение.
 
-const BLUE = "#00aaff";
+const BLUE = "#0040ff";
 
 const SPECTRUM = [
-  { color: BLUE, name: "Голубой", wavelength: 485, note: "D4" },
-  { color: BLUE, name: "Голубой", wavelength: 485, note: "F4" },
-  { color: BLUE, name: "Голубой", wavelength: 485, note: "A4" },
-  { color: BLUE, name: "Голубой", wavelength: 485, note: "C5" },
-  { color: BLUE, name: "Голубой", wavelength: 485, note: "D5" },
-  { color: BLUE, name: "Голубой", wavelength: 485, note: "F5" },
+  { color: BLUE, name: "Синий", wavelength: 465, note: "D4" },
+  { color: BLUE, name: "Синий", wavelength: 465, note: "F4" },
+  { color: BLUE, name: "Синий", wavelength: 465, note: "A4" },
+  { color: BLUE, name: "Синий", wavelength: 465, note: "C5" },
+  { color: BLUE, name: "Синий", wavelength: 465, note: "D5" },
+  { color: BLUE, name: "Синий", wavelength: 465, note: "F5" },
 ].map((item) => {
   const frequency = Tone.Frequency(item.note).toFrequency();
 
